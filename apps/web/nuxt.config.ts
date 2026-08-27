@@ -14,7 +14,11 @@ export default defineNuxtConfig({
             return '/data/valoric-nuxt/packages/kernel/src/index.ts';
           }
           if (source.startsWith('@valoric/kernel/')) {
-            return '/data/valoric-nuxt/packages/kernel/src/' + source.slice('@valoric/kernel/'.length) + '.ts';
+            return (
+              '/data/valoric-nuxt/packages/kernel/src/' +
+              source.slice('@valoric/kernel/'.length) +
+              '.ts'
+            );
           }
           return null;
         },
@@ -25,7 +29,10 @@ export default defineNuxtConfig({
     head: {
       title: 'Valoric — type a sentence, get a page',
       meta: [
-        { name: 'description', content: 'Generative web builder. Type intent, get a live URL.' },
+        {
+          name: 'description',
+          content: 'Generative web builder. Type intent, get a live URL.',
+        },
       ],
     },
   },

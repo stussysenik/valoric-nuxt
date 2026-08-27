@@ -3,7 +3,15 @@
 // Maps the typed style model to atomic utility classes.
 // ============================================================
 
-import { Style, SpaceRank, Role, NodeKind, NodeKindData, Dir, Cols } from './ir';
+import {
+  Cols,
+  Dir,
+  NodeKind,
+  type NodeKindData,
+  Role,
+  SpaceRank,
+  type Style,
+} from './ir';
 
 // --- Step scale (typographic ranks) ---
 const STEP_CLASSES: Record<string, string> = {
@@ -15,8 +23,8 @@ const STEP_CLASSES: Record<string, string> = {
   '3': 'text-3xl leading-tight',
   '4': 'text-4xl leading-tight',
   '5': 'text-5xl leading-none',
-  'mono0': 'text-sm font-mono leading-snug',
-  'mono1': 'text-base font-mono leading-normal',
+  mono0: 'text-sm font-mono leading-snug',
+  mono1: 'text-base font-mono leading-normal',
 };
 
 // --- Foreground colors (ink) ---
@@ -63,9 +71,9 @@ const WEIGHT_CLASSES: Record<string, string> = {
 
 // --- Align ---
 const ALIGN_CLASSES: Record<string, string> = {
-  'left': 'text-left',
-  'center': 'text-center',
-  'right': 'text-right',
+  left: 'text-left',
+  center: 'text-center',
+  right: 'text-right',
 };
 
 // --- Radius ---
@@ -82,13 +90,18 @@ export function styleToClasses(style?: Style): string[] {
   if (!style) return [];
   const classes: string[] = [];
 
-  if (style.step && STEP_CLASSES[style.step]) classes.push(STEP_CLASSES[style.step]);
+  if (style.step && STEP_CLASSES[style.step])
+    classes.push(STEP_CLASSES[style.step]);
   if (style.fg && FG_CLASSES[style.fg]) classes.push(FG_CLASSES[style.fg]);
   if (style.bg && BG_CLASSES[style.bg]) classes.push(BG_CLASSES[style.bg]);
-  if (style.pad !== undefined && PAD_CLASSES[style.pad]) classes.push(PAD_CLASSES[style.pad]);
-  if (style.weight && WEIGHT_CLASSES[style.weight]) classes.push(WEIGHT_CLASSES[style.weight]);
-  if (style.align && ALIGN_CLASSES[style.align]) classes.push(ALIGN_CLASSES[style.align]);
-  if (style.radius && RADIUS_CLASSES[style.radius]) classes.push(RADIUS_CLASSES[style.radius]);
+  if (style.pad !== undefined && PAD_CLASSES[style.pad])
+    classes.push(PAD_CLASSES[style.pad]);
+  if (style.weight && WEIGHT_CLASSES[style.weight])
+    classes.push(WEIGHT_CLASSES[style.weight]);
+  if (style.align && ALIGN_CLASSES[style.align])
+    classes.push(ALIGN_CLASSES[style.align]);
+  if (style.radius && RADIUS_CLASSES[style.radius])
+    classes.push(RADIUS_CLASSES[style.radius]);
   if (style.family === 'mono') classes.push('font-mono');
   if (style.measure === 'text') classes.push('max-w-prose');
   if (style.shadow) classes.push('shadow-' + style.shadow);
@@ -104,15 +117,24 @@ export function styleToClasses(style?: Style): string[] {
 // --- Role → semantic element tag ---
 export function roleToTag(role: Role): string {
   switch (role) {
-    case Role.RHead: return 'h1';
-    case Role.RSub: return 'h2';
-    case Role.RBody: return 'p';
-    case Role.RNote: return 'span';
-    case Role.RNav: return 'nav';
-    case Role.RItem: return 'div';
-    case Role.RMedia: return 'figure';
-    case Role.RVal: return 'data';
-    default: return 'div';
+    case Role.RHead:
+      return 'h1';
+    case Role.RSub:
+      return 'h2';
+    case Role.RBody:
+      return 'p';
+    case Role.RNote:
+      return 'span';
+    case Role.RNav:
+      return 'nav';
+    case Role.RItem:
+      return 'div';
+    case Role.RMedia:
+      return 'figure';
+    case Role.RVal:
+      return 'data';
+    default:
+      return 'div';
   }
 }
 
@@ -137,10 +159,14 @@ export function nodeKindToClasses(k: NodeKindData): string[] {
 // --- Cols → grid column count ---
 export function colsToClass(c: Cols): string {
   switch (c) {
-    case Cols.C2: return 'grid-cols-2';
-    case Cols.C3: return 'grid-cols-3';
-    case Cols.C4: return 'grid-cols-4';
-    case Cols.C6: return 'grid-cols-6';
+    case Cols.C2:
+      return 'grid-cols-2';
+    case Cols.C3:
+      return 'grid-cols-3';
+    case Cols.C4:
+      return 'grid-cols-4';
+    case Cols.C6:
+      return 'grid-cols-6';
   }
 }
 
@@ -148,12 +174,19 @@ export function colsToClass(c: Cols): string {
 export function gapToClass(gap?: SpaceRank): string {
   if (gap === undefined) return 'gap-4';
   switch (gap) {
-    case SpaceRank.Micro: return 'gap-1';
-    case SpaceRank.Inline: return 'gap-2';
-    case SpaceRank.Within: return 'gap-3';
-    case SpaceRank.GroupPad: return 'gap-4';
-    case SpaceRank.Between: return 'gap-6';
-    case SpaceRank.Sections: return 'gap-12';
-    case SpaceRank.Page: return 'gap-16';
+    case SpaceRank.Micro:
+      return 'gap-1';
+    case SpaceRank.Inline:
+      return 'gap-2';
+    case SpaceRank.Within:
+      return 'gap-3';
+    case SpaceRank.GroupPad:
+      return 'gap-4';
+    case SpaceRank.Between:
+      return 'gap-6';
+    case SpaceRank.Sections:
+      return 'gap-12';
+    case SpaceRank.Page:
+      return 'gap-16';
   }
 }

@@ -1,8 +1,25 @@
 <script setup lang="ts">
+import {
+  type ChildEntry,
+  type Node,
+  NodeKind,
+  NodeKindData,
+  Role,
+  ValKind,
+} from '@valoric/kernel/ir';
+import {
+  gapToClass,
+  nodeKindToClasses,
+  roleToTag,
+  styleToClasses,
+} from '@valoric/kernel/render';
+import {
+  getCell,
+  type Rt,
+  resolveSlot,
+  valToStr,
+} from '@valoric/kernel/runtime';
 import { computed } from 'vue';
-import { Node, NodeKindData, NodeKind, ChildEntry, Role, Rt, ValKind } from '@valoric/kernel/ir';
-import { styleToClasses, roleToTag, gapToClass, nodeKindToClasses } from '@valoric/kernel/render';
-import { resolveSlot, getCell, valToStr } from '@valoric/kernel/runtime';
 
 const props = defineProps<{
   node: Node;
@@ -19,7 +36,8 @@ const emit = defineEmits<{
 const k = computed(() => props.node.k);
 
 const nid = computed(() => {
-  if (props.instancePrefix) return `${props.instancePrefix}__${props.nodeId ?? 'root'}`;
+  if (props.instancePrefix)
+    return `${props.instancePrefix}__${props.nodeId ?? 'root'}`;
   return props.nodeId ?? 'root';
 });
 
@@ -41,11 +59,16 @@ const containerClasses = computed(() => nodeKindToClasses(k.value));
 
 const children = computed((): ChildEntry[] => {
   switch (k.value.kind) {
-    case NodeKind.NStack: return k.value.kids;
-    case NodeKind.NEach: return k.value.kids;
-    case NodeKind.NGrid: return k.value.kids;
-    case NodeKind.NScreen: return k.value.kids;
-    default: return [];
+    case NodeKind.NStack:
+      return k.value.kids;
+    case NodeKind.NEach:
+      return k.value.kids;
+    case NodeKind.NGrid:
+      return k.value.kids;
+    case NodeKind.NScreen:
+      return k.value.kids;
+    default:
+      return [];
   }
 });
 
@@ -65,7 +88,6 @@ function onTextEdit(event: Event) {
   emit('textEdit', nid.value, text);
 }
 
-// Forward child edits up
 function forwardEdit(nodeId: string, text: string) {
   emit('textEdit', nodeId, text);
 }
@@ -107,7 +129,7 @@ function forwardEdit(nodeId: string, text: string) {
   <!-- NStack -->
   <div
     v-else-if="k.kind === NodeKind.NStack"
-    :class="['v-node', ...containerClasses, ...styleToClasses(node.style)]"
+    :class="['v-node', 'v-stack', ...containerClasses, ...styleToClasses(node.style)]"
   >
     <ValoricNode
       v-for="child in children"
@@ -124,7 +146,7 @@ function forwardEdit(nodeId: string, text: string) {
   <!-- NGrid -->
   <div
     v-else-if="k.kind === NodeKind.NGrid"
-    :class="['v-node', ...containerClasses, ...styleToClasses(node.style)]"
+    :class="['v-node', 'v-grid', ...containerClasses, ...styleToClasses(node.style)]"
   >
     <ValoricNode
       v-for="child in children"
@@ -141,7 +163,7 @@ function forwardEdit(nodeId: string, text: string) {
   <!-- NEach: instantiate template per item -->
   <div
     v-else-if="k.kind === NodeKind.NEach"
-    :class="['v-node', ...styleToClasses(node.style)]"
+    :class="['v-node', 'v-each', ...styleToClasses(node.style)]"
   >
     <ValoricNode
       v-for="(_item, i) in eachItems"
@@ -158,7 +180,7 @@ function forwardEdit(nodeId: string, text: string) {
   <!-- NScreen -->
   <div
     v-else-if="k.kind === NodeKind.NScreen"
-    :class="['v-node', ...containerClasses, ...styleToClasses(node.style)]"
+    :class="['v-node', 'v-screen', ...containerClasses, ...styleToClasses(node.style)]"
   >
     <ValoricNode
       v-for="child in children"

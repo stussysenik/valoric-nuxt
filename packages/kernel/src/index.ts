@@ -3,6 +3,7 @@
 // IR · Parser · Renderer · Runtime
 // ============================================================
 
+export * from './demos';
 export * from './ir';
 export * from './parser';
 export * from './render';
