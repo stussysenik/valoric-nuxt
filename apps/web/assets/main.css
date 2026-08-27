@@ -1,0 +1,242 @@
+:root {
+  --ink-100: #0a0a0a;
+  --ink-90: #1a1a1a;
+  --ink-80: #2a2a2a;
+  --ink-70: #4a4a4a;
+  --ink-60: #6a6a6a;
+  --ink-50: #8a8a8a;
+  --ink-40: #a0a0a0;
+  --ink-30: #c0c0c0;
+  --ink-20: #e0e0e0;
+  --ink-10: #f0f0f0;
+  --paper-10: #ffffff;
+  --paper-20: #fafafa;
+  --accent: #2563eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--paper-10);
+  color: var(--ink-100);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Face Law: chrome is achromatic, dense */
+.valoric-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The intent bar — one action, no prose */
+.intent-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ink-20);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.intent-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-100);
+  outline: none;
+  font-family: inherit;
+}
+
+.intent-input::placeholder {
+  color: var(--ink-40);
+  font-weight: 400;
+}
+
+.intent-btn {
+  background: var(--ink-100);
+  color: var(--paper-10);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.intent-btn:hover {
+  opacity: 0.85;
+}
+
+.intent-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The rendered page */
+.page-canvas {
+  flex: 1;
+  padding: 0;
+}
+
+/* Node rendering */
+.v-node {
+  position: relative;
+}
+
+.v-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.v-stack-h {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.v-stack-v {
+  display: flex;
+  flex-direction: column;
+}
+
+.v-grid {
+  display: grid;
+}
+
+.v-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: opacity 0.15s;
+}
+
+.v-button:hover {
+  opacity: 0.85;
+}
+
+.v-input {
+  width: 100%;
+  border: 1px solid var(--ink-20);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  background: var(--paper-10);
+  color: var(--ink-100);
+}
+
+.v-input:focus {
+  border-color: var(--ink-100);
+}
+
+/* Role-based semantics */
+[data-role="head"] { font-weight: 700; }
+[data-role="sub"] { font-weight: 600; }
+[data-role="body"] { font-weight: 400; }
+[data-role="note"] { font-weight: 400; }
+[data-role="nav"] { font-weight: 500; }
+
+/* Edit mode */
+[contenteditable="true"]:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  gap: 16px;
+  color: var(--ink-40);
+}
+
+.empty-state .hint {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Archetype chips */
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 0 16px 12px;
+}
+
+.chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ink-20);
+  background: var(--paper-10);
+  color: var(--ink-60);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.chip:hover {
+  border-color: var(--ink-100);
+  color: var(--ink-100);
+}
+
+/* URL input mode */
+.url-mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-50);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.url-mode:hover {
+  color: var(--ink-100);
+}
+
+/* Status bar */
+.status-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--ink-20);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-50);
+  display: flex;
+  justify-content: space-between;
+}

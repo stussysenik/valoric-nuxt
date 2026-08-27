@@ -1,0 +1,9 @@
+// ============================================================
+// VALORIC KERNEL — the typed substrate
+// IR · Parser · Renderer · Runtime
+// ============================================================
+
+export * from './ir';
+export * from './parser';
+export * from './render';
+export * from './runtime';
