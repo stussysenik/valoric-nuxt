@@ -1,14 +1,12 @@
+import UnoCSS from '@unocss/vite';
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
   devtools: { enabled: false },
-  modules: ['@unocss/nuxt'],
-  unocss: {
-    preflight: true,
-    attributify: false,
-  },
   css: ['tachyons/css/tachyons.min.css', '~/assets/main.css'],
   vite: {
     plugins: [
+      UnoCSS(),
       {
         name: 'valoric-kernel-resolver',
         resolveId(source) {
