@@ -1,0 +1,8 @@
+<type>: <subject>
+
+# Types: feat|fix|refactor|chore|docs|test|build|perf|style
+# Subject: imperative mood, ≤72 chars, no period
+#
+# Body: what changed and why (wrap at 72 chars)
+#
+# Scope: kernel|web|infra|deps|config

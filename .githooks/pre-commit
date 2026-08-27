@@ -1,0 +1,23 @@
+#!/bin/bash
+# Pre-commit quality gate
+# Runs lint + typecheck to keep the tree green
+# Skip with: git commit --no-verify
+
+echo "🔍 Running pre-commit checks..."
+
+# Run typecheck
+echo "  → typecheck..."
+if ! pnpm typecheck 2>&1; then
+  echo "❌ Typecheck failed. Fix errors or use --no-verify for WIP."
+  exit 1
+fi
+
+# Run lint
+echo "  → lint..."
+if ! pnpm lint 2>&1; then
+  echo "❌ Lint failed. Fix errors or use --no-verify for WIP."
+  exit 1
+fi
+
+echo "✅ All checks passed."
+exit 0
