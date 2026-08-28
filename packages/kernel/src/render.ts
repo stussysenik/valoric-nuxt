@@ -104,12 +104,12 @@ export function styleToClasses(style?: Style): string[] {
     classes.push(RADIUS_CLASSES[style.radius]);
   if (style.family === 'mono') classes.push('font-mono');
   if (style.measure === 'text') classes.push('max-w-prose');
-  if (style.shadow) classes.push('shadow-' + style.shadow);
+  if (style.shadow) classes.push(`shadow-${style.shadow}`);
   if (style.border) {
     if (style.border.includes('1px')) classes.push('border border-gray-200');
-    else classes.push('border ' + style.border);
+    else classes.push(`border ${style.border}`);
   }
-  if (style.track) classes.push('tracking-' + style.track);
+  if (style.track) classes.push(`tracking-${style.track}`);
 
   return classes;
 }

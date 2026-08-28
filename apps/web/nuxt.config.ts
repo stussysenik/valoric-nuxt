@@ -6,6 +6,7 @@ const kernelSrc = resolve(__dirname, '../../packages/kernel/src');
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
   devtools: { enabled: false },
+  nitro: { preset: 'vercel' },
   css: ['tachyons/css/tachyons.min.css', '~/assets/main.css'],
   vite: {
     plugins: [
@@ -17,7 +18,10 @@ export default defineNuxtConfig({
             return resolve(kernelSrc, 'index.ts');
           }
           if (source.startsWith('@valoric/kernel/')) {
-            return resolve(kernelSrc, source.slice('@valoric/kernel/'.length) + '.ts');
+            return resolve(
+              kernelSrc,
+              `${source.slice('@valoric/kernel/'.length)}.ts`,
+            );
           }
           return null;
         },

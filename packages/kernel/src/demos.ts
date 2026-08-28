@@ -17,7 +17,6 @@ import {
   edge,
   input,
   list,
-  NodeKind,
   Role,
   rec,
   Slot,

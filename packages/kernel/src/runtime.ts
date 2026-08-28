@@ -6,25 +6,13 @@
 // ============================================================
 
 import {
-  ActionData,
   type App,
-  Bin,
-  Cell,
   type CellId,
   type ChildEntry,
-  Cols,
-  Dir,
-  EdgeData,
   type Expr,
   type Fn,
   NodeKind,
   type NodeKindData,
-  Path,
-  Role,
-  Source,
-  SpaceRank,
-  Step,
-  Style,
   type Ty,
   TyKind,
   type Val,
@@ -205,7 +193,7 @@ function applyFn(fn: Fn, val: Val, _cells: Record<CellId, Val>): Val {
     case 3: // FShowBool
       return { kind: ValKind.VStr, s: (val as VBool).b ? 'yes' : 'no' };
     case 4: // FReadInt
-      return { kind: ValKind.VInt, i: parseInt(valToStr(val)) || 0 };
+      return { kind: ValKind.VInt, i: parseInt(valToStr(val), 10) || 0 };
     case 5: // FCount
       return { kind: ValKind.VInt, i: (val as VList).items.length };
     case 6: // FProject
@@ -253,8 +241,8 @@ function evalExpr(expr: Expr, cells: Record<CellId, Val>): Val {
       // XBin
       const l = evalExpr(expr.l, cells);
       const r = evalExpr(expr.r, cells);
-      const li = (l as VInt).i ?? (parseInt(valToStr(l)) || 0);
-      const ri = (r as VInt).i ?? (parseInt(valToStr(r)) || 0);
+      const li = (l as VInt).i ?? (parseInt(valToStr(l), 10) || 0);
+      const ri = (r as VInt).i ?? (parseInt(valToStr(r), 10) || 0);
       switch (expr.op) {
         case 0:
           return { kind: ValKind.VInt, i: li + ri };

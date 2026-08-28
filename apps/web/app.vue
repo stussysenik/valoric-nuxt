@@ -125,7 +125,7 @@ function onDemoKeydown(e: KeyboardEvent) {
 function onTextEdit(nodeId: string, text: string) {
   if (rt.value) {
     if (!rt.value.slots[nodeId]) rt.value.slots[nodeId] = {};
-    rt.value.slots[nodeId]['text'] = text;
+    rt.value.slots[nodeId].text = text;
   }
 }
 
