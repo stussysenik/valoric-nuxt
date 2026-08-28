@@ -2,5 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nuxtjs",
   "buildCommand": "pnpm --filter @valoric/web build",
+  "outputDirectory": ".output/public",
   "installCommand": "pnpm install --frozen-lockfile"
 }
