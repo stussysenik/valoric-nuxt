@@ -60,6 +60,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
         @click="selectDemo(demo)"
         tabindex="0"
       >
+        <span class="card-number">{{ String(i + 1).padStart(2, '0') }}</span>
         <div class="card-preview">
           <div class="card-mini-page">
             <!-- Miniature representation of the page -->
@@ -163,6 +164,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
   cursor: pointer;
   transition: all 0.2s ease;
   outline: none;
+  padding-top: 28px;
 }
 .demo-card:hover,
 .demo-card:focus,
@@ -170,6 +172,24 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
   border-color: var(--ink-100);
   transform: translateY(-2px);
   box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+}
+
+/* Card number — prominent sequential index */
+.card-number {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+  color: var(--ink-30);
+  letter-spacing: 0.08em;
+  z-index: 2;
+  transition: color 0.2s;
+}
+.demo-card:hover .card-number,
+.demo-card.focused .card-number {
+  color: var(--ink-100);
 }
 
 /* Mini preview */

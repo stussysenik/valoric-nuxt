@@ -8,7 +8,7 @@ import {
 } from '@valoric/kernel/ir';
 import { parseIntent } from '@valoric/kernel/parser';
 import { fold, type Rt } from '@valoric/kernel/runtime';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import DemoShowcase from './components/DemoShowcase.vue';
 import ValoricNode from './components/ValoricNode.vue';
 
@@ -102,6 +102,25 @@ function toggleMode() {
   intent.value = '';
 }
 
+// --- Sequential navigation between demos ---
+function navigateDemo(direction: 1 | -1) {
+  const currentIdx = demos.findIndex((d) => d.id === activeDemo.value?.id);
+  const nextIdx = currentIdx + direction;
+  if (nextIdx >= 0 && nextIdx < demos.length) {
+    loadDemo(demos[nextIdx]);
+  }
+}
+
+function onDemoKeydown(e: KeyboardEvent) {
+  if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    navigateDemo(1);
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    navigateDemo(-1);
+  }
+}
+
 // --- Edit: update slot in Rt for live re-render ---
 function onTextEdit(nodeId: string, text: string) {
   if (rt.value) {
@@ -124,6 +143,12 @@ onMounted(() => {
   loadFromUrl();
   // Handle browser back/forward
   window.addEventListener('popstate', loadFromUrl);
+  // Keyboard navigation in demo view
+  window.addEventListener('keydown', onDemoKeydown);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onDemoKeydown);
 });
 
 // --- Status ---
@@ -205,9 +230,17 @@ function copyShareUrl() {
             ← Demos
           </button>
           <div class="demo-title">
+            <span class="demo-position" v-if="activeDemo">
+              {{ String(demos.findIndex(d => d.id === activeDemo?.id) + 1).padStart(2, '0') }}
+            </span>
             <span v-if="activeDemo">{{ activeDemo.name }}</span>
             <span v-else>Generated</span>
             <span class="demo-badge" v-if="activeDemo">{{ activeDemo.archetype }}</span>
+            <span class="demo-nav" v-if="activeDemo">
+              <button class="demo-nav-btn" @click="navigateDemo(-1)" title="Previous demo (←)">←</button>
+              <button class="demo-nav-btn" @click="navigateDemo(1)" title="Next demo (→)">→</button>
+              <span class="demo-nav-total">/ {{ String(demos.length).padStart(2, '0') }}</span>
+            </span>
           </div>
           <div class="demo-actions">
             <span
@@ -381,6 +414,40 @@ function copyShareUrl() {
   padding: 2px 6px;
   border: 1px solid var(--ink-15);
   border-radius: 4px;
+}
+.demo-position {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+  color: var(--ink-30);
+  letter-spacing: 0.08em;
+}
+.demo-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+.demo-nav-btn {
+  background: none;
+  border: 1px solid var(--ink-15);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-50);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.demo-nav-btn:hover {
+  color: var(--ink-100);
+  border-color: var(--ink-100);
+}
+.demo-nav-total {
+  font-size: 11px;
+  font-family: monospace;
+  color: var(--ink-30);
+  margin-left: 2px;
 }
 .demo-actions {
   display: flex;
