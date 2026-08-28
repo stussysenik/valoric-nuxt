@@ -1,4 +1,7 @@
+import { resolve } from 'node:path';
 import UnoCSS from '@unocss/vite';
+
+const kernelSrc = resolve(__dirname, '../../packages/kernel/src');
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
@@ -11,14 +14,10 @@ export default defineNuxtConfig({
         name: 'valoric-kernel-resolver',
         resolveId(source) {
           if (source === '@valoric/kernel') {
-            return '/data/valoric-nuxt/packages/kernel/src/index.ts';
+            return resolve(kernelSrc, 'index.ts');
           }
           if (source.startsWith('@valoric/kernel/')) {
-            return (
-              '/data/valoric-nuxt/packages/kernel/src/' +
-              source.slice('@valoric/kernel/'.length) +
-              '.ts'
-            );
+            return resolve(kernelSrc, source.slice('@valoric/kernel/'.length) + '.ts');
           }
           return null;
         },
