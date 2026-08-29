@@ -103,6 +103,8 @@ export function styleToClasses(style?: Style): string[] {
   if (style.radius && RADIUS_CLASSES[style.radius])
     classes.push(RADIUS_CLASSES[style.radius]);
   if (style.family === 'mono') classes.push('font-mono');
+  if (style.label) classes.push('v-label');
+  if (style.media) classes.push('v-media');
   if (style.measure === 'text') classes.push('max-w-prose');
   if (style.shadow) classes.push(`shadow-${style.shadow}`);
   if (style.border) {

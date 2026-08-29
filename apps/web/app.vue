@@ -21,6 +21,54 @@ const editMode = ref(false);
 const activeDemo = ref<DemoConfig | null>(null);
 const showDemo = ref(false);
 const transitioning = ref(false);
+const inputFocused = ref(false);
+
+// --- Cycling placeholder (typewriter) on the landing intent bar ---
+const placeholderExamples = [
+  'a restaurant called Marios with pizza pasta salad',
+  'a saas called Pulse with typed IR and edge runtime',
+  'a shop called Goods with t-shirt hoodie cap mug',
+  'a portfolio for Studio North with branding web app',
+  'a fitness studio called Move with yoga HIIT strength',
+  'an event called Merge 2025 with workshops talks',
+];
+const activePlaceholder = ref('');
+let phIndex = 0;
+let phChar = 0;
+let phDeleting = false;
+let phTimer: ReturnType<typeof setTimeout> | null = null;
+
+function tickPlaceholder() {
+  const full = placeholderExamples[phIndex];
+  if (!inputFocused.value && !intent.value) {
+    if (!phDeleting) {
+      phChar++;
+      activePlaceholder.value = full.slice(0, phChar);
+      if (phChar === full.length) {
+        phDeleting = true;
+        phTimer = setTimeout(tickPlaceholder, 1600);
+        return;
+      }
+    } else {
+      phChar--;
+      activePlaceholder.value = full.slice(0, phChar);
+      if (phChar === 0) {
+        phDeleting = false;
+        phIndex = (phIndex + 1) % placeholderExamples.length;
+      }
+    }
+  }
+  phTimer = setTimeout(tickPlaceholder, phDeleting ? 28 : 46);
+}
+
+function startPlaceholderCycle() {
+  stopPlaceholderCycle();
+  phTimer = setTimeout(tickPlaceholder, 800);
+}
+function stopPlaceholderCycle() {
+  if (phTimer) clearTimeout(phTimer);
+  phTimer = null;
+}
 
 // --- Load a demo ---
 function loadDemo(demo: DemoConfig) {
@@ -145,10 +193,13 @@ onMounted(() => {
   window.addEventListener('popstate', loadFromUrl);
   // Keyboard navigation in demo view
   window.addEventListener('keydown', onDemoKeydown);
+  // Start cycling placeholder only when on the showcase
+  if (!showDemo.value) startPlaceholderCycle();
 });
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onDemoKeydown);
+  stopPlaceholderCycle();
 });
 
 // --- Status ---
@@ -211,8 +262,10 @@ function copyShareUrl() {
               v-model="intent"
               class="inline-intent-input"
               :placeholder="mode === 'intent'
-                ? 'a restaurant called Marios with pizza pasta salad'
+                ? (inputFocused || intent ? 'a restaurant called Marios with pizza pasta salad' : activePlaceholder)
                 : 'paste a URL to import any page'"
+              @focus="inputFocused = true"
+              @blur="inputFocused = false"
               @keydown.enter="onSubmit"
             />
             <button class="inline-intent-btn" :disabled="!intent.trim()" @click="onSubmit">
@@ -282,18 +335,19 @@ function copyShareUrl() {
   min-height: 100vh;
 }
 
-/* Fade transition */
+/* Crossfade transition between showcase and demo */
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .fade-enter-from {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(10px) scale(0.995);
 }
 .fade-leave-to {
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translateY(-6px) scale(0.995);
 }
 
 /* Inline intent bar (in showcase) */
@@ -372,22 +426,22 @@ function copyShareUrl() {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--ink-15);
-  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--ink-12);
+  padding: 11px 18px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 .back-btn {
-  background: none;
-  border: 1px solid var(--ink-20);
-  padding: 6px 12px;
-  border-radius: 6px;
+  background: var(--paper-10);
+  border: 1px solid var(--ink-15);
+  padding: 6px 13px;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--ink-70);
+  color: var(--ink-60);
   cursor: pointer;
   transition: all 0.15s;
   white-space: nowrap;
@@ -395,6 +449,7 @@ function copyShareUrl() {
 .back-btn:hover {
   border-color: var(--ink-100);
   color: var(--ink-100);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 .demo-title {
   flex: 1;

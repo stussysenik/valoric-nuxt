@@ -37,8 +37,26 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
         <span class="brand-mark">◇</span>
         <span class="brand-name">Valoric</span>
       </div>
-      <h1 class="hero-title">Type a sentence. Get a page.</h1>
-      <p class="hero-sub">Six demos. One substrate. Every page is a typed document.</p>
+      <h1 class="hero-title">
+        Type a sentence.<br /><span class="hero-title-accent">Get a page.</span>
+      </h1>
+      <p class="hero-sub">
+        A generative web builder on a typed substrate. Describe what you want —
+        get a styled, editable page instantly.
+      </p>
+
+      <!-- Hero intent bar -->
+      <div class="hero-intent">
+        <slot name="intent-bar"></slot>
+      </div>
+
+      <div class="hero-proof">
+        <span class="proof-pill">50ms generation</span>
+        <span class="proof-dot">·</span>
+        <span class="proof-pill">6 archetypes</span>
+        <span class="proof-dot">·</span>
+        <span class="proof-pill">editable output</span>
+      </div>
     </header>
 
     <!-- Demo grid -->
@@ -57,28 +75,97 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 
         <!-- Preview -->
         <div class="card-preview">
-          <div class="mini-page">
-            <!-- Miniature rendered page -->
+          <!-- SaaS: feature grid -->
+          <div v-if="demo.id === 'pulse'" class="mini-page">
             <div class="mini-hero-block">
-              <div class="mini-hero-text">
-                <div class="mini-line mini-line-lg" :style="{ width: (70 + i * 4) + '%' }"></div>
-                <div class="mini-line mini-line-sm" :style="{ width: (50 + i * 3) + '%' }"></div>
-              </div>
+              <div class="mini-line mini-line-lg" style="width:58%"></div>
+              <div class="mini-line mini-line-sm" style="width:40%"></div>
               <div class="mini-hero-cta"></div>
             </div>
-            <div class="mini-section">
-              <div class="mini-label"></div>
-              <div class="mini-items">
-                <div class="mini-item" v-for="n in (i % 3 === 0 ? 3 : 4)" :key="n">
-                  <div class="mini-item-thumb"></div>
-                  <div class="mini-item-text">
-                    <div class="mini-line mini-line-xs"></div>
-                    <div class="mini-line mini-line-xs mini-line-fade"></div>
-                  </div>
+            <div class="mini-feature-grid">
+              <div class="mini-feature" v-for="n in 6" :key="n">
+                <div class="mini-feature-dot"></div>
+                <div class="mini-feature-text">
+                  <div class="mini-line mini-line-xs"></div>
+                  <div class="mini-line mini-line-xs mini-line-fade"></div>
                 </div>
               </div>
             </div>
           </div>
+
+          <!-- Restaurant: menu rows -->
+          <div v-else-if="demo.id === 'marios'" class="mini-page">
+            <div class="mini-hero-block">
+              <div class="mini-line mini-line-lg" style="width:50%"></div>
+              <div class="mini-line mini-line-sm" style="width:64%"></div>
+            </div>
+            <div class="mini-menu">
+              <div class="mini-menu-row" v-for="n in 5" :key="n">
+                <div class="mini-line mini-line-xs" :style="{ width: (40 + n*9) + '%' }"></div>
+                <div class="mini-menu-dots"></div>
+                <div class="mini-menu-price"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- E-commerce: product grid -->
+          <div v-else-if="demo.id === 'goods'" class="mini-page">
+            <div class="mini-hero-block">
+              <div class="mini-line mini-line-lg" style="width:46%"></div>
+              <div class="mini-line mini-line-sm" style="width:58%"></div>
+            </div>
+            <div class="mini-product-grid">
+              <div class="mini-product" v-for="n in 4" :key="n">
+                <div class="mini-product-thumb"></div>
+                <div class="mini-line mini-line-xs" style="width:60%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Portfolio: project list -->
+          <div v-else-if="demo.id === 'studio-north'" class="mini-page">
+            <div class="mini-hero-block">
+              <div class="mini-line mini-line-lg" style="width:66%"></div>
+              <div class="mini-line mini-line-sm" style="width:80%; opacity:0.25"></div>
+            </div>
+            <div class="mini-project-list">
+              <div class="mini-project-row" v-for="n in 4" :key="n">
+                <div class="mini-line mini-line-xs" :style="{ width: (50 + n*7) + '%' }"></div>
+                <div class="mini-project-year"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event: speaker cards -->
+          <div v-else-if="demo.id === 'merge'" class="mini-page">
+            <div class="mini-hero-block">
+              <div class="mini-line mini-line-lg" style="width:56%"></div>
+              <div class="mini-line mini-line-sm" style="width:48%"></div>
+              <div class="mini-hero-cta"></div>
+            </div>
+            <div class="mini-speaker-grid">
+              <div class="mini-speaker" v-for="n in 6" :key="n">
+                <div class="mini-speaker-avatar"></div>
+                <div class="mini-line mini-line-xs" style="width:70%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fitness: schedule rows -->
+          <div v-else-if="demo.id === 'move'" class="mini-page">
+            <div class="mini-hero-block">
+              <div class="mini-line mini-line-lg" style="width:42%"></div>
+              <div class="mini-line mini-line-sm" style="width:60%"></div>
+            </div>
+            <div class="mini-schedule">
+              <div class="mini-schedule-row" v-for="n in 5" :key="n">
+                <div class="mini-schedule-dot"></div>
+                <div class="mini-line mini-line-xs" :style="{ width: (35 + n*10) + '%' }"></div>
+                <div class="mini-schedule-time"></div>
+              </div>
+            </div>
+          </div>
+
           <!-- Hover overlay -->
           <div class="card-overlay">
             <span class="card-cta">Open demo →</span>
@@ -91,12 +178,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
           <span class="card-archetype">{{ demo.archetype }}</span>
         </div>
       </article>
-    </section>
-
-    <!-- Try it -->
-    <section class="try-section">
-      <p class="try-label">Or describe your own</p>
-      <slot name="intent-bar"></slot>
     </section>
 
     <!-- Footer -->
@@ -123,41 +204,106 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 
 /* ── Hero ── */
 .showcase-hero {
-  padding: 72px 40px 56px;
+  padding: 80px 40px 64px;
   text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+/* subtle dot-grid texture in hero */
+.showcase-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--ink-10) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.6;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 30%, #000, transparent);
+  mask-image: radial-gradient(70% 60% at 50% 30%, #000, transparent);
 }
 .hero-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
+  position: relative;
 }
 .brand-mark {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 300;
   color: var(--ink-100);
 }
 .brand-name {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--ink-100);
 }
 .hero-title {
-  font-size: clamp(28px, 4vw, 44px);
+  font-size: clamp(34px, 5.5vw, 58px);
   font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
   color: var(--ink-100);
-  margin: 0 0 12px;
+  margin: 0 0 16px;
+  position: relative;
+}
+.hero-title-accent {
+  color: var(--ink-40);
+  font-weight: 300;
 }
 .hero-sub {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink-50);
   font-weight: 400;
-  margin: 0;
-  max-width: 420px;
-  margin-inline: auto;
+  margin: 0 auto 36px;
+  max-width: 480px;
+  line-height: 1.55;
+  position: relative;
+}
+
+/* Hero intent bar */
+.hero-intent {
+  max-width: 560px;
+  margin: 0 auto 28px;
+  position: relative;
+}
+.hero-intent .inline-intent-bar {
+  padding: 8px 8px 8px 16px;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+  border-color: var(--ink-15);
+}
+.hero-intent .inline-intent-bar:focus-within {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  border-color: var(--ink-100);
+}
+.hero-intent .inline-intent-input {
+  font-size: 15px;
+}
+
+/* Proof pills */
+.hero-proof {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  position: relative;
+}
+.proof-pill {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-40);
+  padding: 5px 12px;
+  border: 1px solid var(--ink-12);
+  border-radius: 999px;
+  background: var(--paper-10);
+}
+.proof-dot {
+  color: var(--ink-20);
+  font-size: 12px;
 }
 
 /* ── Grid ── */
@@ -274,45 +420,158 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
   margin-top: 4px;
 }
 
-/* Section in mini */
-.mini-section {
+/* ── Archetype-specific mini compositions ── */
+
+/* SaaS feature grid */
+.mini-feature-grid {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.mini-label {
-  width: 32%;
-  height: 5px;
-  border-radius: 2px;
-  background: var(--ink-100);
-  opacity: 0.2;
-}
-.mini-items {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-  flex: 1;
 }
-.mini-item {
+.mini-feature {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px;
+  border-radius: 5px;
+  background: var(--paper-10);
+  border: 1px solid var(--ink-8);
+}
+.mini-feature-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-100);
+  opacity: 0.5;
+}
+.mini-feature-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Restaurant menu rows */
+.mini-menu {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.mini-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mini-menu-dots {
+  flex: 1;
+  border-bottom: 1.5px dotted var(--ink-20);
+  margin: 0 2px;
+  min-width: 12px;
+}
+.mini-menu-price {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink-100);
+  opacity: 0.4;
+}
+
+/* E-commerce product grid */
+.mini-product-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mini-product {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.mini-product-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(45deg, var(--ink-8), var(--ink-8) 4px, var(--ink-10) 4px, var(--ink-10) 8px);
+}
+
+/* Portfolio project list */
+.mini-project-list {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 6px;
+  justify-content: center;
+}
+.mini-project-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--ink-8);
+}
+.mini-project-year {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink-100);
+  opacity: 0.18;
+}
+
+/* Event speaker grid */
+.mini-speaker-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 7px;
+}
+.mini-speaker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.mini-speaker-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink-15);
+}
+
+/* Fitness schedule rows */
+.mini-schedule {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mini-schedule-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px;
   border-radius: 4px;
   background: var(--paper-10);
   border: 1px solid var(--ink-8);
 }
-.mini-item-thumb {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 3px;
-  background: var(--ink-15);
+.mini-schedule-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-100);
+  opacity: 0.35;
+  flex-shrink: 0;
 }
-.mini-item-text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+.mini-schedule-time {
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink-100);
+  opacity: 0.25;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 /* ── Overlay ── */
@@ -366,22 +625,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
   flex-shrink: 0;
 }
 
-/* ── Try section ── */
-.try-section {
-  padding: 40px 40px 72px;
-  text-align: center;
-  max-width: 560px;
-  margin: 0 auto;
-}
-.try-label {
-  font-size: 12px;
-  color: var(--ink-35);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin: 0 0 16px;
-}
-
 /* ── Footer ── */
 .showcase-footer {
   display: flex;
@@ -406,7 +649,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
     padding: 0 24px 48px;
   }
   .showcase-hero {
-    padding: 56px 24px 40px;
+    padding: 64px 24px 48px;
   }
 }
 @media (max-width: 560px) {
@@ -416,13 +659,21 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
     padding: 0 16px 32px;
   }
   .showcase-hero {
-    padding: 40px 16px 32px;
+    padding: 48px 16px 36px;
   }
   .hero-title {
-    font-size: 28px;
+    font-size: 32px;
   }
-  .try-section {
-    padding: 24px 16px 48px;
+  .hero-sub {
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+  .hero-proof {
+    gap: 6px;
+  }
+  .proof-pill {
+    font-size: 10px;
+    padding: 4px 10px;
   }
 }
 </style>

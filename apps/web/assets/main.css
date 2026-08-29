@@ -239,3 +239,163 @@ body {
   background: var(--ink-100);
   color: var(--paper-10);
 }
+
+/* ================================================================
+   EDITORIAL RENDER — generated pages look designed, not wireframed.
+   Achromatic + dense (Face Law): texture, scale, rhythm, not color.
+   ================================================================ */
+
+/* --- Section rhythm: alternate paper / paper-20 --- */
+.demo-canvas > .v-stack > .v-stack:nth-child(even) {
+  background: var(--paper-20);
+}
+
+/* --- Hero block: first section gets texture + tight frame --- */
+.demo-canvas > .v-stack > .v-stack:first-child {
+  background:
+    radial-gradient(120% 80% at 50% -10%, var(--ink-8), transparent 60%),
+    var(--paper-10);
+  position: relative;
+  overflow: hidden;
+}
+.demo-canvas > .v-stack > .v-stack:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--ink-10) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: 0.5;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(80% 60% at 50% 40%, #000, transparent);
+  mask-image: radial-gradient(80% 60% at 50% 40%, #000, transparent);
+}
+
+/* --- Hero title: tighter tracking, editorial weight --- */
+[data-role="head"] {
+  letter-spacing: -0.04em;
+}
+.demo-canvas > .v-stack > .v-stack:first-child [data-role="head"] {
+  text-shadow: 0 1px 0 var(--paper-10);
+}
+
+/* --- Section labels: small, tracked, uppercase editorial flags --- */
+.v-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-40);
+}
+
+/* --- Cards inside grids: hairline + radius + hover lift --- */
+.v-grid > .v-stack {
+  background: var(--paper-10);
+  border: 1px solid var(--ink-10);
+  border-radius: 12px;
+  overflow: hidden;
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.18s ease,
+    border-color 0.18s;
+}
+.v-grid > .v-stack:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+  border-color: var(--ink-25);
+}
+
+/* --- Media placeholders: textured monochrome blocks, not "#" --- */
+.v-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--ink-8),
+    var(--ink-8) 6px,
+    var(--ink-10) 6px,
+    var(--ink-10) 12px
+  );
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.v-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 60% at 35% 35%, var(--paper-10), transparent);
+  opacity: 0.5;
+}
+.v-media .v-text,
+.v-media.v-text {
+  color: var(--ink-25);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* --- Refined buttons: press feedback + disabled state --- */
+.v-button {
+  letter-spacing: -0.01em;
+  position: relative;
+}
+.v-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+/* --- Hairline dividers between stacked items (menu rows, etc.) --- */
+.v-each > .v-stack + .v-stack {
+  position: relative;
+}
+.v-each > .v-stack + .v-stack::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--ink-8);
+}
+
+/* --- Stronger body + note contrast --- */
+[data-role="body"] {
+  line-height: 1.6;
+}
+[data-role="note"] {
+  letter-spacing: 0.01em;
+}
+
+/* --- Subheads: subtle tracking --- */
+[data-role="sub"] {
+  letter-spacing: -0.02em;
+}
+
+/* --- Numbered section badge (decorative index) --- */
+.v-section-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink-100);
+  color: var(--paper-10);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: ui-monospace, monospace;
+  flex-shrink: 0;
+}
+
+/* --- Page-level max-width readability for text measures --- */
+.v-stack[style*="max-w-prose"],
+.v-stack .v-stack {
+  /* root text blocks already use max-w-prose via measure */
+}
+
+/* --- Checkout / total row emphasis --- */
+.v-node:has(> span) {
+  /* minimal: keep checkout subtle */
+}

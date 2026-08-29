@@ -299,6 +299,8 @@ export interface Style {
   border?: string;
   family?: string;
   fg?: string;
+  label?: boolean; // render as an editorial section flag (tracked, uppercase)
+  media?: boolean; // render as a textured monochrome media placeholder
   measure?: string;
   motion?: string;
   pad?: SpaceRank;
