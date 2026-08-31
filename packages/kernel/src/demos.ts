@@ -28,6 +28,7 @@ import {
   tyRec,
   tyStr,
 } from './ir';
+import { buildAxiom } from './axiom';
 
 export interface DemoConfig {
   id: string;
@@ -2105,6 +2106,14 @@ function buildMove(): App {
 // ---- Demo registry ----
 export const demos: DemoConfig[] = [
   {
+    id: 'axiom',
+    name: 'Axiom',
+    archetype: 'Reference',
+    description: 'Every pixel intentional. The full substrate.',
+    intent: 'a product studio called Axiom with typed IR compile-time fold edge wiring',
+    build: buildAxiom,
+  },
+  {
     id: 'pulse',
     name: 'Pulse',
     archetype: 'SaaS',
@@ -2157,3 +2166,9 @@ export const demos: DemoConfig[] = [
 export function getDemo(id: string): DemoConfig | undefined {
   return demos.find((d) => d.id === id);
 }
+
+/** Axiom — the hero demo (reference page, shows the full substrate) */
+export const axiomDemo = demos.find((d) => d.id === 'axiom')!;
+
+/** Archived demos — accessible but not prominent */
+export const archivedDemos = demos.filter((d) => d.id !== 'axiom');

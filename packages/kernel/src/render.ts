@@ -13,18 +13,22 @@ import {
   type Style,
 } from './ir';
 
-// --- Step scale (typographic ranks) ---
+// --- Responsive grid for each/repeater containers ---
+// When an NEach has many items, it should be a grid, not a vertical stack.
+const EACH_GRID_COLS = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6';
+
+// --- Step scale (typographic ranks — responsive) ---
 const STEP_CLASSES: Record<string, string> = {
   '-2': 'text-xs leading-tight',
-  '-1': 'text-sm leading-snug',
-  '0': 'text-base leading-normal',
-  '1': 'text-lg leading-relaxed',
-  '2': 'text-xl leading-relaxed',
-  '3': 'text-3xl leading-tight',
-  '4': 'text-4xl leading-tight',
-  '5': 'text-5xl leading-none',
-  mono0: 'text-sm font-mono leading-snug',
-  mono1: 'text-base font-mono leading-normal',
+  '-1': 'text-xs sm:text-sm leading-snug',
+  '0': 'text-sm sm:text-base leading-normal',
+  '1': 'text-base sm:text-lg leading-relaxed',
+  '2': 'text-lg sm:text-xl md:text-2xl leading-relaxed',
+  '3': 'text-xl sm:text-2xl md:text-3xl leading-tight',
+  '4': 'text-2xl sm:text-3xl md:text-4xl leading-tight',
+  '5': 'text-3xl sm:text-4xl md:text-5xl leading-none',
+  mono0: 'text-xs sm:text-sm font-mono leading-snug',
+  mono1: 'text-sm sm:text-base font-mono leading-normal',
 };
 
 // --- Foreground colors (ink) ---
@@ -49,15 +53,15 @@ const BG_CLASSES: Record<string, string> = {
   'ink-90': 'bg-gray-900',
 };
 
-// --- Space ranks → padding ---
+// --- Space ranks → padding (responsive: less on mobile, more on desktop) ---
 const PAD_CLASSES: Record<number, string> = {
   [SpaceRank.Micro]: 'p-1',
   [SpaceRank.Inline]: 'px-3 py-2',
-  [SpaceRank.Within]: 'p-4',
-  [SpaceRank.GroupPad]: 'p-6',
-  [SpaceRank.Between]: 'p-8',
-  [SpaceRank.Sections]: 'py-16 px-6',
-  [SpaceRank.Page]: 'p-12 md:p-16',
+  [SpaceRank.Within]: 'p-3 sm:p-4',
+  [SpaceRank.GroupPad]: 'p-4 sm:p-6',
+  [SpaceRank.Between]: 'p-4 sm:p-6 lg:p-8',
+  [SpaceRank.Sections]: 'py-8 px-4 sm:py-12 sm:px-6 md:py-16',
+  [SpaceRank.Page]: 'p-4 sm:p-8 md:p-12 lg:p-16',
 };
 
 // --- Weight ---
@@ -105,7 +109,7 @@ export function styleToClasses(style?: Style): string[] {
   if (style.family === 'mono') classes.push('font-mono');
   if (style.label) classes.push('v-label');
   if (style.media) classes.push('v-media');
-  if (style.measure === 'text') classes.push('max-w-prose');
+  if (style.measure === 'text') classes.push('max-w-prose w-full mx-auto');
   if (style.shadow) classes.push(`shadow-${style.shadow}`);
   if (style.border) {
     if (style.border.includes('1px')) classes.push('border border-gray-200');
@@ -140,17 +144,24 @@ export function roleToTag(role: Role): string {
   }
 }
 
-// --- NodeKind → container classes ---
+// --- NodeKind → container classes (responsive) ---
 export function nodeKindToClasses(k: NodeKindData): string[] {
   switch (k.kind) {
-    case NodeKind.NStack:
-      return k.dir === Dir.DH
-        ? ['flex flex-row flex-wrap items-center gap-4']
-        : ['flex flex-col gap-2'];
-    case NodeKind.NGrid:
-      return ['grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'];
+    case NodeKind.NStack: {
+      const gap = gapToClass(k.gap);
+      if (k.dir === Dir.DH) {
+        // Horizontal stacks: stack vertically on mobile, horizontal on sm+
+        return ['flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center', gap];
+      }
+      return ['flex flex-col', gap];
+    }
+    case NodeKind.NGrid: {
+      const gap = gapToClass(k.gap);
+      return ['grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', gap];
+    }
     case NodeKind.NEach:
-      return []; // rendered by parent
+      // Repeaters render as a responsive grid
+      return [EACH_GRID_COLS];
     case NodeKind.NScreen:
       return ['min-h-[60vh]'];
     default:

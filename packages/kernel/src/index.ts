@@ -3,6 +3,7 @@
 // IR · Parser · Renderer · Runtime
 // ============================================================
 
+export * from './axiom';
 export * from './demos';
 export * from './ir';
 export * from './parser';

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Valoric Layout — still frame</title>
+<style>
+  :root { --bg: #f8fafc; --fg: #0f172a; --line: #e2e8f0; --muted: #64748b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f172a; --fg: #e2e8f0; --line: #1e293b; --muted: #94a3b8; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .stage {
+    position: relative;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .block {
+    position: absolute;
+    border: 1px solid rgba(0,0,0,.18);
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .block .meta {
+    color: rgba(0,0,0,.55);
+    font-size: 10px;
+    text-align: center;
+    padding: 2px 4px;
+    line-height: 1.2;
+    user-select: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    .block { border-color: rgba(255,255,255,.18); }
+    .block .meta { color: rgba(255,255,255,.6); }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" style="width:1280px;height:800px">
+    <div class="block" style="left:0px;top:0px;width:1280px;height:800px;background:#cbd5e1"><div class="meta">1280×800</div></div>
+    <div class="block" style="left:0px;top:0px;width:220px;height:800px;background:#a5b4fc"><div class="meta">220×800</div></div>
+    <div class="block" style="left:16px;top:16px;width:188px;height:40px;background:#6ee7b7"><div class="meta">188×40</div></div>
+    <div class="block" style="left:16px;top:68px;width:188px;height:656px;background:#6ee7b7"><div class="meta">188×656</div></div>
+    <div class="block" style="left:0px;top:0px;width:188px;height:32px;background:#fca5a5"><div class="meta">188×32</div></div>
+    <div class="block" style="left:0px;top:40px;width:188px;height:32px;background:#fca5a5"><div class="meta">188×32</div></div>
+    <div class="block" style="left:0px;top:80px;width:188px;height:32px;background:#fca5a5"><div class="meta">188×32</div></div>
+    <div class="block" style="left:0px;top:120px;width:188px;height:32px;background:#fca5a5"><div class="meta">188×32</div></div>
+    <div class="block" style="left:16px;top:736px;width:188px;height:48px;background:#6ee7b7"><div class="meta">188×48</div></div>
+    <div class="block" style="left:220px;top:0px;width:1060px;height:800px;background:#a5b4fc"><div class="meta">1060×800</div></div>
+    <div class="block" style="left:0px;top:0px;width:1060px;height:56px;background:#6ee7b7"><div class="meta">1060×56</div></div>
+    <div class="block" style="left:24px;top:12px;width:320px;height:32px;background:#fca5a5"><div class="meta">320×32</div></div>
+    <div class="block" style="left:916px;top:10px;width:120px;height:36px;background:#fca5a5"><div class="meta">120×36</div></div>
+    <div class="block" style="left:0px;top:0px;width:36px;height:36px;background:#fcd34d"><div class="meta">36×36</div></div>
+    <div class="block" style="left:44px;top:0px;width:36px;height:36px;background:#fcd34d"><div class="meta">36×36</div></div>
+    <div class="block" style="left:0px;top:56px;width:1060px;height:700px;background:#6ee7b7"><div class="meta">1060×700</div></div>
+    <div class="block" style="left:24px;top:24px;width:688px;height:652px;background:#fca5a5"><div class="meta">688×652</div></div>
+    <div class="block" style="left:0px;top:0px;width:688px;height:96px;background:#fcd34d"><div class="meta">688×96</div></div>
+    <div class="block" style="left:0px;top:112px;width:688px;height:96px;background:#fcd34d"><div class="meta">688×96</div></div>
+    <div class="block" style="left:0px;top:224px;width:688px;height:428px;background:#fcd34d"><div class="meta">688×428</div></div>
+    <div class="block" style="left:736px;top:24px;width:300px;height:652px;background:#fca5a5"><div class="meta">300×652</div></div>
+    <div class="block" style="left:0px;top:0px;width:300px;height:254.4px;background:#fcd34d"><div class="meta">300×254</div></div>
+    <div class="block" style="left:0px;top:270.4px;width:300px;height:381.6px;background:#fcd34d"><div class="meta">300×382</div></div>
+    <div class="block" style="left:0px;top:756px;width:1060px;height:44px;background:#6ee7b7"><div class="meta">1060×44</div></div>
+    <div class="block" style="left:24px;top:14px;width:200px;height:16px;background:#fca5a5"><div class="meta">200×16</div></div>
+    <div class="block" style="left:876px;top:8px;width:160px;height:28px;background:#fca5a5"><div class="meta">160×28</div></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,277 @@
+// Composable: all showcase + builder state and logic
+// Extracted from the original app.vue for use in pages/index.vue
+
+import { type DemoConfig, demos, getDemo } from '@valoric/kernel/demos';
+import {
+  type App,
+  type ChildEntry,
+  NodeKind,
+  type NodeKindData,
+} from '@valoric/kernel/ir';
+import { fold, type Rt } from '@valoric/kernel/runtime';
+import { parseIntent } from '@valoric/kernel/parser';
+import { compile as compileSSG } from '@valoric/ssg';
+import { getStorage } from '@valoric/storage';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import {
+  createHistory,
+  pushHistory,
+  removeNode,
+  undo as undoHistory,
+  redo as redoHistory,
+  canUndo as canUndoHistory,
+  canRedo as canRedoHistory,
+  type HistoryState,
+} from '../lib/builder';
+import { applyEdit } from '../lib/edit';
+
+export function useValoricApp() {
+  const intent = ref('');
+  const mode = ref<'intent' | 'url'>('intent');
+  const currentApp = ref<App | null>(null);
+  const rt = ref<Rt | null>(null);
+  const showDemo = ref(false);
+  const transitioning = ref(false);
+  const inputFocused = ref(false);
+
+  // Generation history
+  interface Generation { id: string; intent: string; app: App; rt: Rt; createdAt: number; }
+  const STORAGE_KEY = 'valoric-generations';
+  const generations = ref<Generation[]>([]);
+  const showHistory = ref(false);
+  const generating = ref(false);
+  const generationError = ref<string | null>(null);
+
+  function loadGenerations(): Generation[] {
+    try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch { return []; }
+  }
+  function saveGenerations() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(generations.value)); } catch {} }
+  function addToHistory(app: App, folded: Rt, intentText: string) {
+    generations.value.unshift({ id: `gen_${Date.now().toString(36)}`, intent: intentText, app, rt: folded, createdAt: Date.now() });
+    if (generations.value.length > 20) generations.value.pop();
+    saveGenerations();
+  }
+
+  // Builder state
+  const viewMode = ref<'edit' | 'preview'>('edit');
+  const selectedId = ref<string | null>(null);
+  const hoveredId = ref<string | null>(null);
+  const deviceWidth = ref<number | null>(null);
+
+  // Undo/Redo
+  const historyState = ref<HistoryState | null>(null);
+  const canUndo = computed(() => historyState.value ? canUndoHistory(historyState.value) : false);
+  const canRedo = computed(() => historyState.value ? canRedoHistory(historyState.value) : false);
+  function initHistory(app: App) { historyState.value = createHistory(app); }
+  function pushToHistory(app: App) { if (historyState.value) historyState.value = pushHistory(historyState.value, app); }
+  function undo() { if (!historyState.value || !canUndoHistory(historyState.value)) return; historyState.value = undoHistory(historyState.value); currentApp.value = historyState.value.present; rt.value = fold(historyState.value.present); }
+  function redo() { if (!historyState.value || !canRedoHistory(historyState.value)) return; historyState.value = redoHistory(historyState.value); currentApp.value = historyState.value.present; rt.value = fold(historyState.value.present); }
+
+  // Placeholder cycling
+  const placeholderExamples = [
+    'a restaurant called Marios with pizza pasta salad',
+    'a saas called Pulse with typed IR and edge runtime',
+    'a shop called Goods with t-shirt hoodie cap mug',
+    'a portfolio for Studio North with branding web app',
+    'a fitness studio called Move with yoga HIIT strength',
+    'an event called Merge 2025 with workshops talks',
+  ];
+  const activePlaceholder = ref('');
+  let phIndex = 0, phChar = 0, phDeleting = false;
+  let phTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function tickPlaceholder() {
+    const full = placeholderExamples[phIndex];
+    if (!inputFocused.value && !intent.value) {
+      if (!phDeleting) {
+        phChar++;
+        activePlaceholder.value = full.slice(0, phChar);
+        if (phChar === full.length) { phDeleting = true; phTimer = setTimeout(tickPlaceholder, 1600); return; }
+      } else {
+        phChar--;
+        activePlaceholder.value = full.slice(0, phChar);
+        if (phChar === 0) { phDeleting = false; phIndex = (phIndex + 1) % placeholderExamples.length; }
+      }
+    }
+    phTimer = setTimeout(tickPlaceholder, phDeleting ? 28 : 46);
+  }
+  function startPlaceholderCycle() { stopPlaceholderCycle(); phTimer = setTimeout(tickPlaceholder, 800); }
+  function stopPlaceholderCycle() { if (phTimer) clearTimeout(phTimer); phTimer = null; }
+
+  // Demos
+  const activeDemo = ref<DemoConfig | null>(null);
+  function loadDemo(demo: DemoConfig) {
+    transitioning.value = true;
+    activeDemo.value = demo;
+    const url = new URL(window.location.href);
+    url.searchParams.set('demo', demo.id);
+    window.history.pushState({}, '', url.toString());
+    setTimeout(() => {
+      const app = demo.build();
+      currentApp.value = app;
+      rt.value = fold(app);
+      initHistory(app);
+      showDemo.value = true;
+      viewMode.value = 'edit';
+      selectedId.value = null;
+      transitioning.value = false;
+    }, 150);
+  }
+
+  function backToShowcase() {
+    transitioning.value = true;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('demo');
+    window.history.pushState({}, '', url.toString());
+    setTimeout(() => { currentApp.value = null; rt.value = null; activeDemo.value = null; showDemo.value = false; selectedId.value = null; transitioning.value = false; }, 200);
+  }
+
+  // Compile
+  async function compileIntent(input: string) {
+    if (!input.trim()) return;
+    generating.value = true;
+    generationError.value = null;
+    const startTime = performance.now();
+    try {
+      const app = parseIntent(input);
+      const folded = fold(app);
+      const generatedMs = Math.round(performance.now() - startTime);
+      currentApp.value = app;
+      rt.value = folded;
+      activeDemo.value = null;
+      initHistory(app);
+      addToHistory(app, folded, input);
+
+      // Persist to SQLite
+      try {
+        const storage = getStorage();
+        const appId = `app_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+        storage.saveApp({ id: appId, name: extractName(input), archetype: detectArchetype(input), intent: input, ir: app, generatedMs, tags: ['generated', detectArchetype(input)] });
+      } catch {}
+
+      showDemo.value = true;
+      viewMode.value = 'edit';
+      selectedId.value = null;
+      intent.value = '';
+    } catch (e: any) {
+      generationError.value = e.message || 'Generation failed';
+    } finally {
+      generating.value = false;
+    }
+  }
+
+  async function onSubmit() {
+    if (mode.value === 'intent') await compileIntent(intent.value);
+    else await ingestUrl(intent.value);
+  }
+
+  async function ingestUrl(url: string) {
+    try {
+      const domain = new URL(url.startsWith('http') ? url : `https://${url}`).hostname;
+      const name = domain.split('.')[0];
+      await compileIntent(`a landing page for ${name.charAt(0).toUpperCase() + name.slice(1)} — imported from ${domain}`);
+    } catch { await compileIntent(`a landing page for ${url}`); }
+  }
+
+  function toggleMode() { mode.value = mode.value === 'intent' ? 'url' : 'intent'; intent.value = ''; }
+
+  function navigateDemo(direction: 1 | -1) {
+    const currentIdx = demos.findIndex((d) => d.id === activeDemo.value?.id);
+    const nextIdx = currentIdx + direction;
+    if (nextIdx >= 0 && nextIdx < demos.length) loadDemo(demos[nextIdx]);
+  }
+
+  function onDemoKeydown(e: KeyboardEvent) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); navigateDemo(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); navigateDemo(-1); }
+    else if (e.key === 'Escape') { selectedId.value = null; }
+  }
+
+  function handleMutate(app: App) { currentApp.value = app; rt.value = fold(app); pushToHistory(app); }
+  function handleSelect(nodeId: string | null) { selectedId.value = nodeId; }
+  function handleDeleteSelected() { if (!currentApp.value || !selectedId.value) return; const newApp = removeNode(currentApp.value, selectedId.value); if (newApp !== currentApp.value) { currentApp.value = newApp; rt.value = fold(newApp); pushToHistory(newApp); selectedId.value = null; } }
+
+  function onTextEdit(nodeId: string, text: string) { if (rt.value) { if (!rt.value.slots[nodeId]) rt.value.slots[nodeId] = {}; rt.value.slots[nodeId].text = text; } }
+
+  // Share
+  function getShareUrl(): string { return activeDemo.value ? `${window.location.origin}?demo=${activeDemo.value.id}` : ''; }
+  function copyShareUrl() { const url = getShareUrl(); if (url && navigator.clipboard) navigator.clipboard.writeText(url); }
+
+  // SSG Export
+  const showExport = ref(false);
+  const exportedHtml = ref('');
+  const exportedCss = ref('');
+  const exportStats = ref<any>(null);
+  const copyState = ref('Copy HTML');
+
+  function exportHTML() {
+    if (!currentApp.value || !rt.value) return;
+    const result = compileSSG(currentApp.value, rt.value, { title: activeDemo.value?.name || 'Valoric Page', inlineCss: true });
+    exportedHtml.value = result.html;
+    exportedCss.value = result.css;
+    exportStats.value = result.stats;
+    showExport.value = true;
+  }
+  function closeExport() { showExport.value = false; }
+  function downloadHTML() {
+    if (!exportedHtml.value) return;
+    const blob = new Blob([exportedHtml.value], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `${(activeDemo.value?.name || 'page').toLowerCase().replace(/\s+/g, '-')}.html`; a.click(); URL.revokeObjectURL(url);
+  }
+  function copyExport() { if (exportedHtml.value && navigator.clipboard) { navigator.clipboard.writeText(exportedHtml.value); copyState.value = 'Copied!'; setTimeout(() => { copyState.value = 'Copy HTML'; }, 2000); } }
+
+  // Status
+  const statusText = computed(() => {
+    if (!currentApp.value) return 'ready';
+    let nodeCount = 0;
+    function count(n: NodeKindData) { nodeCount++; const kids = kidsOf(n); for (const k of kids) count(k.k); }
+    count(currentApp.value.root.k);
+    return `${nodeCount} nodes · ${currentApp.value.cells.length} cells · ${currentApp.value.edges.length} edges`;
+  });
+
+  function kidsOf(k: NodeKindData): ChildEntry[] {
+    switch (k.kind) {
+      case NodeKind.NStack: return k.kids;
+      case NodeKind.NEach: return k.kids;
+      case NodeKind.NGrid: return k.kids;
+      case NodeKind.NScreen: return k.kids;
+      default: return [];
+    }
+  }
+
+  // Device presets
+  const devicePresets = [
+    { label: 'Desktop', width: null },
+    { label: 'Tablet', width: 768 },
+    { label: 'Mobile', width: 375 },
+  ];
+
+  function formatBytes(bytes: number): string { if (bytes < 1024) return `${bytes} B`; return `${(bytes / 1024).toFixed(1)} KB`; }
+
+  function extractName(input: string): string { const match = input.match(/(?:called|named|for)\s+["']?([A-Z][A-Za-z0-9'\s]{1,40})["']?/); return match ? match[1].trim() : 'Untitled'; }
+  function detectArchetype(input: string): string {
+    const lower = input.toLowerCase();
+    if (/(restaurant|cafe|pizza|burger|food|menu)/.test(lower)) return 'restaurant';
+    if (/(portfolio|artist|designer|studio)/.test(lower)) return 'portfolio';
+    if (/(shop|store|sell|product)/.test(lower)) return 'shop';
+    if (/(saas|app|software|tool)/.test(lower)) return 'saas';
+    return 'landing';
+  }
+
+  onMounted(() => { generations.value = loadGenerations(); if (!showDemo.value) startPlaceholderCycle(); window.addEventListener('popstate', () => {}); window.addEventListener('keydown', onDemoKeydown); });
+  onUnmounted(() => { window.removeEventListener('keydown', onDemoKeydown); stopPlaceholderCycle(); });
+
+  return {
+    intent, mode, currentApp, rt, showDemo, transitioning, inputFocused,
+    generations, showHistory, generating, generationError,
+    viewMode, selectedId, hoveredId, deviceWidth,
+    canUndo, canRedo, undo, redo,
+    activePlaceholder, activeDemo, demos,
+    showExport, exportedHtml, exportedCss, exportStats, copyState, copyShareUrl,
+    devicePresets, statusText,
+    loadDemo, backToShowcase, compileIntent, onSubmit, toggleMode, navigateDemo,
+    handleMutate, handleSelect, handleDeleteSelected, onTextEdit,
+    exportHTML, closeExport, downloadHTML, copyExport, formatBytes, kidsOf,
+  };
+}
