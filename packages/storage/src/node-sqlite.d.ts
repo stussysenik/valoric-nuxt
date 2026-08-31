@@ -21,5 +21,6 @@ declare module 'node:sqlite' {
   }
 
   const DatabaseSync: new (path: string) => DatabaseSync;
+
   export { DatabaseSync };
 }

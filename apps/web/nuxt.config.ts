@@ -68,7 +68,8 @@ export default defineNuxtConfig({
       meta: [
         {
           name: 'description',
-          content: 'Generative web builder. Type intent, get a live page. No server, no lock-in.',
+          content:
+            'Generative web builder. Type intent, get a live page. No server, no lock-in.',
         },
       ],
     },

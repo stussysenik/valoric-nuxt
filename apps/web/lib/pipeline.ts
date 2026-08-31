@@ -3,7 +3,7 @@
 // Wraps the kernel's parseIntent to surface the IR construction step.
 // ============================================================
 
-import { parseIntent as kernelParseIntent, type App } from '@valoric/kernel';
+import { type App, parseIntent as kernelParseIntent } from '@valoric/kernel';
 
 export interface ParsedIntent {
   archetype: string;
@@ -24,7 +24,9 @@ export function parseIntent(input: string): ParsedIntent {
   let archetype = 'landing';
   if (/(restaurant|cafe|pizza|burger|food|menu|dining)/.test(lower))
     archetype = 'restaurant';
-  else if (/(portfolio|artist|designer|photographer|creative|studio)/.test(lower))
+  else if (
+    /(portfolio|artist|designer|photographer|creative|studio)/.test(lower)
+  )
     archetype = 'portfolio';
   else if (/(shop|store|sell|product|commerce|buy|cart)/.test(lower))
     archetype = 'shop';
@@ -34,8 +36,7 @@ export function parseIntent(input: string): ParsedIntent {
     archetype = 'saas';
   else if (/(event|wedding|conference|meetup|festival|party)/.test(lower))
     archetype = 'event';
-  else if (/(comic|book|library|read|story)/.test(lower))
-    archetype = 'comic';
+  else if (/(comic|book|library|read|story)/.test(lower)) archetype = 'comic';
   else if (/(fitness|gym|health|workout|yoga)/.test(lower))
     archetype = 'fitness';
 

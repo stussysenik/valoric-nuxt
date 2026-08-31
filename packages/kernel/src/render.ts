@@ -151,7 +151,10 @@ export function nodeKindToClasses(k: NodeKindData): string[] {
       const gap = gapToClass(k.gap);
       if (k.dir === Dir.DH) {
         // Horizontal stacks: stack vertically on mobile, horizontal on sm+
-        return ['flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center', gap];
+        return [
+          'flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center',
+          gap,
+        ];
       }
       return ['flex flex-col', gap];
     }

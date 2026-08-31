@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type DemoConfig, demos, axiomDemo } from '@valoric/kernel/demos';
+import { axiomDemo, type DemoConfig, demos } from '@valoric/kernel/demos';
 import { ref } from 'vue';
 import PipelineVisualization from './PipelineVisualization.vue';
 
@@ -14,7 +14,9 @@ const heroDemo = axiomDemo;
 const archivedDemos = demos.filter((d) => d.id !== 'pulse');
 
 // Pipeline state
-const pipelineIntent = ref('a product studio called Axiom with typed IR, compile-time fold, edge wiring, role semantics');
+const pipelineIntent = ref(
+  'a product studio called Axiom with typed IR, compile-time fold, edge wiring, role semantics',
+);
 const showPipeline = ref(true);
 const showArchived = ref(false);
 

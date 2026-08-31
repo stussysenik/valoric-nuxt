@@ -1,7 +1,8 @@
 // Save a generated app to storage
-import { getStorage } from '@valoric/storage';
-import { compile as compileSSG } from '@valoric/ssg';
+
 import { fold } from '@valoric/kernel/runtime';
+import { compile as compileSSG } from '@valoric/ssg';
+import { getStorage } from '@valoric/storage';
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);

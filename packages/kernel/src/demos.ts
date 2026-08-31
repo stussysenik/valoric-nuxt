@@ -3,6 +3,7 @@
 // Pre-built, impressive demo pages for B2B sales.
 // ============================================================
 
+import { buildAxiom } from './axiom';
 import {
   type App,
   app,
@@ -28,7 +29,6 @@ import {
   tyRec,
   tyStr,
 } from './ir';
-import { buildAxiom } from './axiom';
 
 export interface DemoConfig {
   id: string;
@@ -2110,7 +2110,8 @@ export const demos: DemoConfig[] = [
     name: 'Axiom',
     archetype: 'Reference',
     description: 'Every pixel intentional. The full substrate.',
-    intent: 'a product studio called Axiom with typed IR compile-time fold edge wiring',
+    intent:
+      'a product studio called Axiom with typed IR compile-time fold edge wiring',
     build: buildAxiom,
   },
   {

@@ -253,21 +253,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, onMounted, h, defineComponent } from 'vue';
 import {
   type App,
-  NodeKind,
-  type NodeKindData,
   type ChildEntry,
   type Dir,
+  NodeKind,
+  type NodeKindData,
   type Role,
-  type Style,
   type SpaceRank,
+  type Style,
   ValKind,
 } from '@valoric/kernel/ir';
-import { fold, type Rt, resolveSlot, getCell } from '@valoric/kernel/runtime';
 import { parseIntent } from '@valoric/kernel/parser';
-import { compile as compileSSG, compileCss } from '@valoric/ssg';
+import { fold, getCell, type Rt, resolveSlot } from '@valoric/kernel/runtime';
+import { compileCss, compile as compileSSG } from '@valoric/ssg';
+import { computed, defineComponent, h, onMounted, ref, watch } from 'vue';
 
 useHead({
   style: [{ children: compileCss() }] as any,
@@ -293,12 +293,17 @@ const StoryPreview = defineComponent({
     const rt = this.rt as Rt;
     const nid = this.instancePrefix
       ? `${this.instancePrefix}__${this.nodeId ?? 'root'}`
-      : this.nodeId ?? 'root';
+      : (this.nodeId ?? 'root');
     return renderNode(node.k, node, nid, rt);
   },
 });
 
-function renderNode(k: NodeKindData, node: PreviewNode, nid: string, rt: Rt): any {
+function renderNode(
+  k: NodeKindData,
+  node: PreviewNode,
+  nid: string,
+  rt: Rt,
+): any {
   switch (k.kind) {
     case NodeKind.NText: {
       const slotVal = resolveSlot(rt, nid, 'text');
@@ -316,7 +321,10 @@ function renderNode(k: NodeKindData, node: PreviewNode, nid: string, rt: Rt): an
     }
     case NodeKind.NInput: {
       const cls = styleToClass(node.style);
-      return h('input', { placeholder: k.placeholder, class: cls || undefined });
+      return h('input', {
+        placeholder: k.placeholder,
+        class: cls || undefined,
+      });
     }
     case NodeKind.NStack: {
       const dirClass = (k.dir as Dir) === 0 ? 'v-row' : 'v-col';
@@ -324,7 +332,12 @@ function renderNode(k: NodeKindData, node: PreviewNode, nid: string, rt: Rt): an
       const styleCls = styleToClass(node.style);
       const cls = [dirClass, gapClass, styleCls].filter(Boolean).join(' ');
       const kids = k.kids.map((child: ChildEntry) =>
-        renderNode(child.k, { id: child.id, k: child.k, style: child.style, role: child.role }, `${nid}__${child.id}`, rt),
+        renderNode(
+          child.k,
+          { id: child.id, k: child.k, style: child.style, role: child.role },
+          `${nid}__${child.id}`,
+          rt,
+        ),
       );
       return h('div', { class: cls }, kids);
     }
@@ -332,9 +345,16 @@ function renderNode(k: NodeKindData, node: PreviewNode, nid: string, rt: Rt): an
       const colsClass = ['cols2', 'cols3', 'cols4', 'cols6'][k.c];
       const gapClass = gapToClass(k.gap as SpaceRank);
       const styleCls = styleToClass(node.style);
-      const cls = ['v-grid', colsClass, gapClass, styleCls].filter(Boolean).join(' ');
+      const cls = ['v-grid', colsClass, gapClass, styleCls]
+        .filter(Boolean)
+        .join(' ');
       const kids = k.kids.map((child: ChildEntry) =>
-        renderNode(child.k, { id: child.id, k: child.k, style: child.style, role: child.role }, `${nid}__${child.id}`, rt),
+        renderNode(
+          child.k,
+          { id: child.id, k: child.k, style: child.style, role: child.role },
+          `${nid}__${child.id}`,
+          rt,
+        ),
       );
       return h('div', { class: cls }, kids);
     }
@@ -342,12 +362,19 @@ function renderNode(k: NodeKindData, node: PreviewNode, nid: string, rt: Rt): an
       const cell = getCell(rt, k.src) as any;
       if (!cell.items) return h('div', { class: 'v-each' });
       const styleCls = styleToClass(node.style);
-      const cls = ['v-each', 'v-each-cols', 'g6', styleCls].filter(Boolean).join(' ');
+      const cls = ['v-each', 'v-each-cols', 'g6', styleCls]
+        .filter(Boolean)
+        .join(' ');
       const kids: any[] = [];
       cell.items.forEach((_item: any, i: number) => {
         for (const tmpl of k.kids) {
           kids.push(
-            renderNode(tmpl.k, { id: tmpl.id, k: tmpl.k, style: tmpl.style, role: tmpl.role }, `${nid}__${i}__${tmpl.id}`, rt),
+            renderNode(
+              tmpl.k,
+              { id: tmpl.id, k: tmpl.k, style: tmpl.style, role: tmpl.role },
+              `${nid}__${i}__${tmpl.id}`,
+              rt,
+            ),
           );
         }
       });
@@ -357,7 +384,12 @@ function renderNode(k: NodeKindData, node: PreviewNode, nid: string, rt: Rt): an
       const styleCls = styleToClass(node.style);
       const cls = ['v-screen', styleCls].filter(Boolean).join(' ');
       const kids = k.kids.map((child: ChildEntry) =>
-        renderNode(child.k, { id: child.id, k: child.k, style: child.style, role: child.role }, `${nid}__${child.id}`, rt),
+        renderNode(
+          child.k,
+          { id: child.id, k: child.k, style: child.style, role: child.role },
+          `${nid}__${child.id}`,
+          rt,
+        ),
       );
       return h('div', { class: cls }, kids);
     }
@@ -367,12 +399,29 @@ function renderNode(k: NodeKindData, node: PreviewNode, nid: string, rt: Rt): an
 }
 
 function roleToTag(role?: Role): string {
-  const m: Record<number, string> = { 0: 'h1', 1: 'h2', 2: 'p', 3: 'span', 4: 'nav', 5: 'div', 6: 'figure', 7: 'data' };
-  return role !== undefined ? (m[role] || 'div') : 'div';
+  const m: Record<number, string> = {
+    0: 'h1',
+    1: 'h2',
+    2: 'p',
+    3: 'span',
+    4: 'nav',
+    5: 'div',
+    6: 'figure',
+    7: 'data',
+  };
+  return role !== undefined ? m[role] || 'div' : 'div';
 }
 
 function gapToClass(gap?: SpaceRank): string {
-  const m: Record<number, string> = { 0: 'g1', 1: 'g2', 2: 'g3', 3: 'g4', 4: 'g6', 5: 'g12', 6: 'g16' };
+  const m: Record<number, string> = {
+    0: 'g1',
+    1: 'g2',
+    2: 'g3',
+    3: 'g4',
+    4: 'g6',
+    5: 'g12',
+    6: 'g16',
+  };
   return gap !== undefined ? (m[gap] ?? 'g4') : 'g4';
 }
 
@@ -380,25 +429,85 @@ function styleToClass(style?: Style): string {
   if (!style) return '';
   const cls: string[] = [];
   if (style.step) {
-    const m: Record<string, string> = { '-2': 'step-xs', '-1': 'step-sm', '0': 'step-base', '1': 'step-lg', '2': 'step-xl', '3': 'step-2xl', '4': 'step-3xl', '5': 'step-4xl', mono0: 'step-sm mono', mono1: 'step-base mono' };
+    const m: Record<string, string> = {
+      '-2': 'step-xs',
+      '-1': 'step-sm',
+      '0': 'step-base',
+      '1': 'step-lg',
+      '2': 'step-xl',
+      '3': 'step-2xl',
+      '4': 'step-3xl',
+      '5': 'step-4xl',
+      mono0: 'step-sm mono',
+      mono1: 'step-base mono',
+    };
     if (m[style.step]) cls.push(m[style.step]);
   }
   if (style.fg) {
-    const m: Record<string, string> = { 'ink-100': 'c-i100', 'ink-90': 'c-i90', 'ink-80': 'c-i80', 'ink-70': 'c-i70', 'ink-60': 'c-i60', 'ink-50': 'c-i50', 'ink-40': 'c-i40', 'ink-30': 'c-i30' };
+    const m: Record<string, string> = {
+      'ink-100': 'c-i100',
+      'ink-90': 'c-i90',
+      'ink-80': 'c-i80',
+      'ink-70': 'c-i70',
+      'ink-60': 'c-i60',
+      'ink-50': 'c-i50',
+      'ink-40': 'c-i40',
+      'ink-30': 'c-i30',
+    };
     if (m[style.fg]) cls.push(m[style.fg]);
   }
   if (style.weight) {
-    const m: Record<string, string> = { '400': 'fw400', '500': 'fw500', '600': 'fw600', '700': 'fw700', '800': 'fw800' };
+    const m: Record<string, string> = {
+      '400': 'fw400',
+      '500': 'fw500',
+      '600': 'fw600',
+      '700': 'fw700',
+      '800': 'fw800',
+    };
     if (m[style.weight]) cls.push(m[style.weight]);
   }
-  if (style.align) { const m: Record<string, string> = { left: 'ta-left', center: 'ta-center', right: 'ta-right' }; if (m[style.align]) cls.push(m[style.align]); }
-  if (style.radius) { const m: Record<string, string> = { '4px': 'r-sm', '6px': 'r-sm', '8px': 'r-md', '12px': 'r-lg', '9999px': 'r-full' }; if (m[style.radius]) cls.push(m[style.radius]); }
+  if (style.align) {
+    const m: Record<string, string> = {
+      left: 'ta-left',
+      center: 'ta-center',
+      right: 'ta-right',
+    };
+    if (m[style.align]) cls.push(m[style.align]);
+  }
+  if (style.radius) {
+    const m: Record<string, string> = {
+      '4px': 'r-sm',
+      '6px': 'r-sm',
+      '8px': 'r-md',
+      '12px': 'r-lg',
+      '9999px': 'r-full',
+    };
+    if (m[style.radius]) cls.push(m[style.radius]);
+  }
   if (style.family === 'mono') cls.push('mono');
   if (style.label) cls.push('label');
   if (style.media) cls.push('v-media');
   if (style.measure === 'text') cls.push('max-w-text');
-  if (style.bg) { const m: Record<string, string> = { 'paper-10': 'bg-p10', 'paper-20': 'bg-p20', 'ink-100': 'bg-i100' }; if (m[style.bg]) cls.push(m[style.bg]); }
-  if (style.pad !== undefined) { const m: Record<number, string> = { 0: 'p1', 1: 'p2', 2: 'p3', 3: 'p4', 4: 'p6', 5: 'py12', 6: 'p16' }; if (m[style.pad]) cls.push(m[style.pad]); }
+  if (style.bg) {
+    const m: Record<string, string> = {
+      'paper-10': 'bg-p10',
+      'paper-20': 'bg-p20',
+      'ink-100': 'bg-i100',
+    };
+    if (m[style.bg]) cls.push(m[style.bg]);
+  }
+  if (style.pad !== undefined) {
+    const m: Record<number, string> = {
+      0: 'p1',
+      1: 'p2',
+      2: 'p3',
+      3: 'p4',
+      4: 'p6',
+      5: 'py12',
+      6: 'p16',
+    };
+    if (m[style.pad]) cls.push(m[style.pad]);
+  }
   return cls.join(' ');
 }
 
@@ -425,15 +534,21 @@ const parsed = computed(() => {
   const raw = intent.value.trim();
   const lower = raw.toLowerCase();
   let archetype = 'landing';
-  if (/(restaurant|cafe|pizza|burger|food|menu)/.test(lower)) archetype = 'restaurant';
-  else if (/(portfolio|artist|designer|studio)/.test(lower)) archetype = 'portfolio';
+  if (/(restaurant|cafe|pizza|burger|food|menu)/.test(lower))
+    archetype = 'restaurant';
+  else if (/(portfolio|artist|designer|studio)/.test(lower))
+    archetype = 'portfolio';
   else if (/(shop|store|sell|product)/.test(lower)) archetype = 'shop';
   else if (/(saas|app|software|tool)/.test(lower)) archetype = 'saas';
   let name = 'Untitled';
-  const nameMatch = raw.match(/(?:called|named|for)\s+["']?([A-Z][A-Za-z0-9'\s]{1,40})["']?/);
+  const nameMatch = raw.match(
+    /(?:called|named|for)\s+["']?([A-Z][A-Za-z0-9'\s]{1,40})["']?/,
+  );
   if (nameMatch) name = nameMatch[1].trim();
   const params: Record<string, string> = {};
-  const itemsMatch = raw.match(/(?:with|featuring|including|offering)\s+(.+?)(?:\.|$)/i);
+  const itemsMatch = raw.match(
+    /(?:with|featuring|including|offering)\s+(.+?)(?:\.|$)/i,
+  );
   if (itemsMatch) params.items = itemsMatch[1].trim();
   return { archetype, name, params, raw };
 });
@@ -459,7 +574,10 @@ const ssgResult = computed(() => {
 const stats = computed(() => {
   if (!irApp.value || !rtResult.value) return null;
   let nodes = 0;
-  function count(k: NodeKindData) { nodes++; for (const c of kidsOf(k)) count(c.k); }
+  function count(k: NodeKindData) {
+    nodes++;
+    for (const c of kidsOf(k)) count(c.k);
+  }
   count(irApp.value.root.k);
   return {
     nodes,
@@ -472,31 +590,43 @@ const stats = computed(() => {
 
 const cellsSummary = computed(() => {
   if (!irApp.value) return '';
-  return irApp.value.cells.map(c => {
-    const init = c.init as any;
-    return `${c.id}: ${init && init.items ? 'List<' + init.items.length + '>' : c.ty.kind}`;
-  }).join('\n');
+  return irApp.value.cells
+    .map((c) => {
+      const init = c.init as any;
+      return `${c.id}: ${init && init.items ? 'List<' + init.items.length + '>' : c.ty.kind}`;
+    })
+    .join('\n');
 });
 
 const edgesSummary = computed(() => {
   if (!irApp.value) return '';
-  return irApp.value.edges.map(e =>
-    `${e.src.kind === 0 ? 'cell:' + e.src.id : 'field:' + (e.src as any).name} → ${e.dst}`
-  ).join('\n');
+  return irApp.value.edges
+    .map(
+      (e) =>
+        `${e.src.kind === 0 ? 'cell:' + e.src.id : 'field:' + (e.src as any).name} → ${e.dst}`,
+    )
+    .join('\n');
 });
 
 const slotsSummary = computed(() => {
   if (!rtResult.value) return '';
-  return Object.entries(rtResult.value.slots).flatMap(([nid, slots]) =>
-    Object.entries(slots).map(([s, v]) => `${nid}.${s} = "${v.slice(0, 40)}${v.length > 40 ? '…' : ''}"`)
-  ).join('\n');
+  return Object.entries(rtResult.value.slots)
+    .flatMap(([nid, slots]) =>
+      Object.entries(slots).map(
+        ([s, v]) =>
+          `${nid}.${s} = "${v.slice(0, 40)}${v.length > 40 ? '…' : ''}"`,
+      ),
+    )
+    .join('\n');
 });
 
 const cellValuesSummary = computed(() => {
   if (!rtResult.value) return '';
-  return Object.entries(rtResult.value.cells).map(([id, v]) => {
-    return `${id}: ${v.kind === ValKind.VList ? '[' + v.items.length + ' items]' : v.kind === ValKind.VStr ? '"' + v.s.slice(0, 30) + '"' : v.kind}`;
-  }).join('\n');
+  return Object.entries(rtResult.value.cells)
+    .map(([id, v]) => {
+      return `${id}: ${v.kind === ValKind.VList ? '[' + v.items.length + ' items]' : v.kind === ValKind.VStr ? '"' + v.s.slice(0, 30) + '"' : v.kind}`;
+    })
+    .join('\n');
 });
 
 function kidsOf(k: NodeKindData): ChildEntry[] {
@@ -509,13 +639,17 @@ function goStep(i: number) {
   router.replace({ hash: `#${STEPS[i].id}` });
 }
 
-function nextStep() { if (stepIndex.value < STEPS.length - 1) goStep(stepIndex.value + 1); }
-function prevStep() { if (stepIndex.value > 0) goStep(stepIndex.value - 1); }
+function nextStep() {
+  if (stepIndex.value < STEPS.length - 1) goStep(stepIndex.value + 1);
+}
+function prevStep() {
+  if (stepIndex.value > 0) goStep(stepIndex.value - 1);
+}
 
 async function generate() {
   if (!intent.value.trim()) return;
   isGenerating.value = true;
-  await new Promise(r => setTimeout(r, 400));
+  await new Promise((r) => setTimeout(r, 400));
   generated.value = true;
   isGenerating.value = false;
   goStep(1);
@@ -541,11 +675,20 @@ function irTreeSummary(app: App): string {
   function walk(k: NodeKindData, depth: number) {
     const indent = '  '.repeat(depth);
     const kind = NodeKind[k.kind];
-    if (k.kind === NodeKind.NText) lines.push(`${indent}${kind}("${k.content.slice(0, 30)}${k.content.length > 30 ? '…' : ''}")`);
-    else if (k.kind === NodeKind.NButton) lines.push(`${indent}${kind}("${k.label}")`);
-    else if (k.kind === NodeKind.NStack) lines.push(`${indent}${kind}(${k.dir === 0 ? 'H' : 'V'}, [${k.kids.length}])`);
-    else if (k.kind === NodeKind.NGrid) lines.push(`${indent}Grid(${[2,3,4,6][k.c]}cols, [${k.kids.length}])`);
-    else if (k.kind === NodeKind.NEach) lines.push(`${indent}Each(src:${k.src}, [${k.kids.length}])`);
+    if (k.kind === NodeKind.NText)
+      lines.push(
+        `${indent}${kind}("${k.content.slice(0, 30)}${k.content.length > 30 ? '…' : ''}")`,
+      );
+    else if (k.kind === NodeKind.NButton)
+      lines.push(`${indent}${kind}("${k.label}")`);
+    else if (k.kind === NodeKind.NStack)
+      lines.push(
+        `${indent}${kind}(${k.dir === 0 ? 'H' : 'V'}, [${k.kids.length}])`,
+      );
+    else if (k.kind === NodeKind.NGrid)
+      lines.push(`${indent}Grid(${[2, 3, 4, 6][k.c]}cols, [${k.kids.length}])`);
+    else if (k.kind === NodeKind.NEach)
+      lines.push(`${indent}Each(src:${k.src}, [${k.kids.length}])`);
     else lines.push(`${indent}${kind}`);
     for (const c of kidsOf(k)) walk(c.k, depth + 1);
   }
@@ -568,7 +711,9 @@ function copyHtml() {
   if (ssgResult.value?.html && navigator.clipboard) {
     navigator.clipboard.writeText(ssgResult.value.html);
     copyLabel.value = 'Copied!';
-    setTimeout(() => { copyLabel.value = 'Copy HTML'; }, 2000);
+    setTimeout(() => {
+      copyLabel.value = 'Copy HTML';
+    }, 2000);
   }
 }
 
@@ -582,7 +727,7 @@ const examples = [
 
 function syncFromHash() {
   const hash = route.hash.replace('#', '');
-  const idx = STEPS.findIndex(s => s.id === hash);
+  const idx = STEPS.findIndex((s) => s.id === hash);
   if (idx >= 0) stepIndex.value = idx;
 }
 onMounted(syncFromHash);

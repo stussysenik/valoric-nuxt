@@ -12,10 +12,10 @@ import {
   type Node,
   NodeKind,
   type NodeKindData,
+  Role,
   SpaceRank,
   type Style,
 } from '@valoric/kernel/ir';
-import { Role } from '@valoric/kernel/ir';
 
 // --- Undo/Redo ---
 export interface HistoryState {
@@ -127,13 +127,41 @@ export function duplicateNode(app: App, nodeId: string): App {
   function cloneKindData(k: NodeKindData, prefix: string): NodeKindData {
     switch (k.kind) {
       case NodeKind.NStack:
-        return { ...k, kids: k.kids.map((c) => ({ ...c, id: `${prefix}_${c.id}`, k: cloneKindData(c.k, prefix) })) };
+        return {
+          ...k,
+          kids: k.kids.map((c) => ({
+            ...c,
+            id: `${prefix}_${c.id}`,
+            k: cloneKindData(c.k, prefix),
+          })),
+        };
       case NodeKind.NGrid:
-        return { ...k, kids: k.kids.map((c) => ({ ...c, id: `${prefix}_${c.id}`, k: cloneKindData(c.k, prefix) })) };
+        return {
+          ...k,
+          kids: k.kids.map((c) => ({
+            ...c,
+            id: `${prefix}_${c.id}`,
+            k: cloneKindData(c.k, prefix),
+          })),
+        };
       case NodeKind.NEach:
-        return { ...k, kids: k.kids.map((c) => ({ ...c, id: `${prefix}_${c.id}`, k: cloneKindData(c.k, prefix) })) };
+        return {
+          ...k,
+          kids: k.kids.map((c) => ({
+            ...c,
+            id: `${prefix}_${c.id}`,
+            k: cloneKindData(c.k, prefix),
+          })),
+        };
       case NodeKind.NScreen:
-        return { ...k, kids: k.kids.map((c) => ({ ...c, id: `${prefix}_${c.id}`, k: cloneKindData(c.k, prefix) })) };
+        return {
+          ...k,
+          kids: k.kids.map((c) => ({
+            ...c,
+            id: `${prefix}_${c.id}`,
+            k: cloneKindData(c.k, prefix),
+          })),
+        };
       default:
         return { ...k };
     }
@@ -145,7 +173,12 @@ export function duplicateNode(app: App, nodeId: string): App {
     if (kids.length === 0) return cloneNode(node, 'x');
     const newKids: ChildEntry[] = [];
     for (const c of kids) {
-      const childNode: Node = { id: c.id, k: c.k, style: c.style, role: c.role };
+      const childNode: Node = {
+        id: c.id,
+        k: c.k,
+        style: c.style,
+        role: c.role,
+      };
       if (c.id === nodeId && duped) {
         newKids.push(c);
         newKids.push({
@@ -387,13 +420,23 @@ export function makeNode(kind: NodeKind, label?: string): Node {
     case NodeKind.NStack:
       return {
         id: nextId('s'),
-        k: { kind: NodeKind.NStack, dir: Dir.DV, gap: SpaceRank.Within, kids: [] },
+        k: {
+          kind: NodeKind.NStack,
+          dir: Dir.DV,
+          gap: SpaceRank.Within,
+          kids: [],
+        },
         style: { pad: SpaceRank.Within },
       };
     case NodeKind.NGrid:
       return {
         id: nextId('g'),
-        k: { kind: NodeKind.NGrid, c: Cols.C3, gap: SpaceRank.Within, kids: [] },
+        k: {
+          kind: NodeKind.NGrid,
+          c: Cols.C3,
+          gap: SpaceRank.Within,
+          kids: [],
+        },
         style: { pad: SpaceRank.Within },
       };
     case NodeKind.NImg:

@@ -21,7 +21,7 @@ import {
   type Style,
   ValKind,
 } from '../../kernel/src/ir';
-import { type Rt, resolveSlot, getCell } from '../../kernel/src/runtime';
+import { getCell, type Rt, resolveSlot } from '../../kernel/src/runtime';
 
 // --- Options ---
 export interface SsgOptions {
@@ -49,7 +49,14 @@ export interface SsgResult {
 
 /** Return the baked CSS stylesheet (for injecting into live previews). */
 export function compileCss(): string {
-  return [CSS_RESET, CSS_TOKENS, CSS_UTILITIES, CSS_ROLES, CSS_NODES, CSS_EDITORIAL].join('\n');
+  return [
+    CSS_RESET,
+    CSS_TOKENS,
+    CSS_UTILITIES,
+    CSS_ROLES,
+    CSS_NODES,
+    CSS_EDITORIAL,
+  ].join('\n');
 }
 
 export function compile(app: App, rt: Rt, options: SsgOptions = {}): SsgResult {
@@ -189,7 +196,10 @@ function renderEntry(
       const colsClass = colsToClass(k.c);
       const gapClass = gapToClass(k.gap);
       const styleClasses = styleToClass(style);
-      const fullCls = mergeClasses(`v-grid ${colsClass} ${gapClass}`, styleClasses);
+      const fullCls = mergeClasses(
+        `v-grid ${colsClass} ${gapClass}`,
+        styleClasses,
+      );
 
       const kids: string[] = [];
       for (const child of k.kids) {
@@ -247,10 +257,16 @@ function styleToClass(style?: Style): string {
   // Step (type scale)
   if (style.step) {
     const stepMap: Record<string, string> = {
-      '-2': 'step-xs', '-1': 'step-sm', '0': 'step-base',
-      '1': 'step-lg', '2': 'step-xl', '3': 'step-2xl',
-      '4': 'step-3xl', '5': 'step-4xl',
-      mono0: 'step-sm mono', mono1: 'step-base mono',
+      '-2': 'step-xs',
+      '-1': 'step-sm',
+      '0': 'step-base',
+      '1': 'step-lg',
+      '2': 'step-xl',
+      '3': 'step-2xl',
+      '4': 'step-3xl',
+      '5': 'step-4xl',
+      mono0: 'step-sm mono',
+      mono1: 'step-base mono',
     };
     if (stepMap[style.step]) classes.push(stepMap[style.step]);
   }
@@ -258,9 +274,14 @@ function styleToClass(style?: Style): string {
   // Foreground color
   if (style.fg) {
     const fgMap: Record<string, string> = {
-      'ink-100': 'c-i100', 'ink-90': 'c-i90', 'ink-80': 'c-i80',
-      'ink-70': 'c-i70', 'ink-60': 'c-i60', 'ink-50': 'c-i50',
-      'ink-40': 'c-i40', 'ink-30': 'c-i30',
+      'ink-100': 'c-i100',
+      'ink-90': 'c-i90',
+      'ink-80': 'c-i80',
+      'ink-70': 'c-i70',
+      'ink-60': 'c-i60',
+      'ink-50': 'c-i50',
+      'ink-40': 'c-i40',
+      'ink-30': 'c-i30',
     };
     if (fgMap[style.fg]) classes.push(fgMap[style.fg]);
   }
@@ -268,7 +289,9 @@ function styleToClass(style?: Style): string {
   // Background
   if (style.bg) {
     const bgMap: Record<string, string> = {
-      'paper-10': 'bg-p10', 'paper-20': 'bg-p20', 'ink-100': 'bg-i100',
+      'paper-10': 'bg-p10',
+      'paper-20': 'bg-p20',
+      'ink-100': 'bg-i100',
     };
     if (bgMap[style.bg]) classes.push(bgMap[style.bg]);
   }
@@ -282,7 +305,11 @@ function styleToClass(style?: Style): string {
   // Weight
   if (style.weight) {
     const wMap: Record<string, string> = {
-      '400': 'fw400', '500': 'fw500', '600': 'fw600', '700': 'fw700', '800': 'fw800',
+      '400': 'fw400',
+      '500': 'fw500',
+      '600': 'fw600',
+      '700': 'fw700',
+      '800': 'fw800',
     };
     if (wMap[style.weight]) classes.push(wMap[style.weight]);
   }
@@ -290,7 +317,9 @@ function styleToClass(style?: Style): string {
   // Text align
   if (style.align) {
     const aMap: Record<string, string> = {
-      left: 'ta-left', center: 'ta-center', right: 'ta-right',
+      left: 'ta-left',
+      center: 'ta-center',
+      right: 'ta-right',
     };
     if (aMap[style.align]) classes.push(aMap[style.align]);
   }
@@ -298,7 +327,11 @@ function styleToClass(style?: Style): string {
   // Radius
   if (style.radius) {
     const rMap: Record<string, string> = {
-      '4px': 'r-sm', '6px': 'r-sm', '8px': 'r-md', '12px': 'r-lg', '9999px': 'r-full',
+      '4px': 'r-sm',
+      '6px': 'r-sm',
+      '8px': 'r-md',
+      '12px': 'r-lg',
+      '9999px': 'r-full',
     };
     if (rMap[style.radius]) classes.push(rMap[style.radius]);
   }
@@ -332,43 +365,65 @@ function styleToClass(style?: Style): string {
 
 function padToClass(pad: SpaceRank): string {
   const map: Record<number, string> = {
-    [SpaceRank.Micro]: 'p1', [SpaceRank.Inline]: 'p2', [SpaceRank.Within]: 'p3',
-    [SpaceRank.GroupPad]: 'p4', [SpaceRank.Between]: 'p6',
-    [SpaceRank.Sections]: 'py12', [SpaceRank.Page]: 'p16',
+    [SpaceRank.Micro]: 'p1',
+    [SpaceRank.Inline]: 'p2',
+    [SpaceRank.Within]: 'p3',
+    [SpaceRank.GroupPad]: 'p4',
+    [SpaceRank.Between]: 'p6',
+    [SpaceRank.Sections]: 'py12',
+    [SpaceRank.Page]: 'p16',
   };
   return map[pad] ?? '';
 }
 
 function gapToClass(gap?: SpaceRank): string {
   const map: Record<number, string> = {
-    [SpaceRank.Micro]: 'g1', [SpaceRank.Inline]: 'g2', [SpaceRank.Within]: 'g3',
-    [SpaceRank.GroupPad]: 'g4', [SpaceRank.Between]: 'g6',
-    [SpaceRank.Sections]: 'g12', [SpaceRank.Page]: 'g16',
+    [SpaceRank.Micro]: 'g1',
+    [SpaceRank.Inline]: 'g2',
+    [SpaceRank.Within]: 'g3',
+    [SpaceRank.GroupPad]: 'g4',
+    [SpaceRank.Between]: 'g6',
+    [SpaceRank.Sections]: 'g12',
+    [SpaceRank.Page]: 'g16',
   };
   return gap !== undefined ? (map[gap] ?? 'g4') : 'g4';
 }
 
 function colsToClass(c: Cols): string {
   switch (c) {
-    case Cols.C2: return 'cols2';
-    case Cols.C3: return 'cols3';
-    case Cols.C4: return 'cols4';
-    case Cols.C6: return 'cols6';
-    default: return 'cols3';
+    case Cols.C2:
+      return 'cols2';
+    case Cols.C3:
+      return 'cols3';
+    case Cols.C4:
+      return 'cols4';
+    case Cols.C6:
+      return 'cols6';
+    default:
+      return 'cols3';
   }
 }
 
 function roleToTag(role?: Role): string {
   switch (role) {
-    case Role.RHead: return 'h1';
-    case Role.RSub: return 'h2';
-    case Role.RBody: return 'p';
-    case Role.RNote: return 'span';
-    case Role.RNav: return 'nav';
-    case Role.RItem: return 'div';
-    case Role.RMedia: return 'figure';
-    case Role.RVal: return 'data';
-    default: return 'div';
+    case Role.RHead:
+      return 'h1';
+    case Role.RSub:
+      return 'h2';
+    case Role.RBody:
+      return 'p';
+    case Role.RNote:
+      return 'span';
+    case Role.RNav:
+      return 'nav';
+    case Role.RItem:
+      return 'div';
+    case Role.RMedia:
+      return 'figure';
+    case Role.RVal:
+      return 'data';
+    default:
+      return 'div';
   }
 }
 

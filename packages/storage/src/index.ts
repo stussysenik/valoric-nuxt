@@ -14,9 +14,9 @@
 //   - SpatiaLite + DuckDB spatial = GIS over your app data
 // ============================================================
 
-import { DatabaseSync } from 'node:sqlite';
-import { resolve } from 'node:path';
 import { existsSync, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 
 // ──────────────────────────────────────────────────────────────
 //  SCHEMA
@@ -164,19 +164,44 @@ export class ValoricStorage {
     const byteSize = app.ssgHtml ? new Blob([app.ssgHtml]).size : 0;
 
     // Upsert app
-    this.db.prepare(`
+    this.db
+      .prepare(`
       INSERT INTO apps (id, name, archetype, intent, ir_json, ssg_html, created_at, updated_at, generated_ms, node_count, cell_count, edge_count, byte_size)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         name=excluded.name, ir_json=excluded.ir_json, ssg_html=excluded.ssg_html,
         updated_at=excluded.updated_at, ir_version=ir_version+1
-    `).run(app.id, app.name, app.archetype, app.intent, irJson, app.ssgHtml || null, now, now, app.generatedMs || null, nodeCount, cellCount, edgeCount, byteSize);
+    `)
+      .run(
+        app.id,
+        app.name,
+        app.archetype,
+        app.intent,
+        irJson,
+        app.ssgHtml || null,
+        now,
+        now,
+        app.generatedMs || null,
+        nodeCount,
+        cellCount,
+        edgeCount,
+        byteSize,
+      );
 
     // Log generation
-    this.db.prepare(`
+    this.db
+      .prepare(`
       INSERT INTO generations (app_id, intent, archetype, created_at, generated_ms, node_count)
       VALUES (?, ?, ?, ?, ?, ?)
-    `).run(app.id, app.intent, app.archetype, now, app.generatedMs || null, nodeCount);
+    `)
+      .run(
+        app.id,
+        app.intent,
+        app.archetype,
+        now,
+        app.generatedMs || null,
+        nodeCount,
+      );
 
     // Flatten cells for DuckDB analytics
     if (ir.cells?.length) {
@@ -204,7 +229,8 @@ export class ValoricStorage {
       `);
       for (const edge of ir.edges) {
         const srcKind = edge.src.kind === 0 ? 'SCell' : 'SField';
-        const srcVal = edge.src.kind === 0 ? (edge.src as any).id : (edge.src as any).name;
+        const srcVal =
+          edge.src.kind === 0 ? (edge.src as any).id : (edge.src as any).name;
         stmt.run(
           app.id,
           srcKind,
@@ -219,7 +245,9 @@ export class ValoricStorage {
 
     // Tags
     if (app.tags?.length) {
-      const stmt = this.db.prepare('INSERT OR IGNORE INTO app_tags (app_id, tag) VALUES (?, ?)');
+      const stmt = this.db.prepare(
+        'INSERT OR IGNORE INTO app_tags (app_id, tag) VALUES (?, ?)',
+      );
       for (const tag of app.tags) stmt.run(app.id, tag);
     }
 
@@ -227,19 +255,23 @@ export class ValoricStorage {
   }
 
   getApp(id: string): StoredApp | null {
-    return this.db.prepare('SELECT * FROM apps WHERE id = ?').get(id) as unknown as StoredApp | null;
+    return this.db
+      .prepare('SELECT * FROM apps WHERE id = ?')
+      .get(id) as unknown as StoredApp | null;
   }
 
   listApps(limit = 50, offset = 0): StoredApp[] {
-    return this.db.prepare(
-      'SELECT * FROM apps ORDER BY created_at DESC LIMIT ? OFFSET ?'
-    ).all(limit, offset) as any as StoredApp[];
+    return this.db
+      .prepare('SELECT * FROM apps ORDER BY created_at DESC LIMIT ? OFFSET ?')
+      .all(limit, offset) as any as StoredApp[];
   }
 
   listByArchetype(archetype: string, limit = 20): StoredApp[] {
-    return this.db.prepare(
-      'SELECT * FROM apps WHERE archetype = ? ORDER BY created_at DESC LIMIT ?'
-    ).all(archetype, limit) as any as StoredApp[];
+    return this.db
+      .prepare(
+        'SELECT * FROM apps WHERE archetype = ? ORDER BY created_at DESC LIMIT ?',
+      )
+      .all(archetype, limit) as any as StoredApp[];
   }
 
   deleteApp(id: string): boolean {
@@ -248,15 +280,23 @@ export class ValoricStorage {
   }
 
   getStats(): GenerationStats {
-    const total = (this.db.prepare('SELECT COUNT(*) as c FROM apps').get() as any).c;
-    const byArchetype = this.db.prepare(
-      'SELECT archetype, COUNT(*) as c FROM apps GROUP BY archetype'
-    ).all() as any as Array<{ archetype: string; c: number }>;
-    const avgNodes = (this.db.prepare('SELECT AVG(node_count) as avg FROM apps').get() as any)?.avg || 0;
-    const avgBytes = (this.db.prepare('SELECT AVG(byte_size) as avg FROM apps').get() as any)?.avg || 0;
-    const recent = this.db.prepare(
-      'SELECT id, name, archetype, created_at, node_count FROM apps ORDER BY created_at DESC LIMIT 10'
-    ).all() as any as GenerationStats['recentGenerations'];
+    const total = (
+      this.db.prepare('SELECT COUNT(*) as c FROM apps').get() as any
+    ).c;
+    const byArchetype = this.db
+      .prepare('SELECT archetype, COUNT(*) as c FROM apps GROUP BY archetype')
+      .all() as any as Array<{ archetype: string; c: number }>;
+    const avgNodes =
+      (this.db.prepare('SELECT AVG(node_count) as avg FROM apps').get() as any)
+        ?.avg || 0;
+    const avgBytes =
+      (this.db.prepare('SELECT AVG(byte_size) as avg FROM apps').get() as any)
+        ?.avg || 0;
+    const recent = this.db
+      .prepare(
+        'SELECT id, name, archetype, created_at, node_count FROM apps ORDER BY created_at DESC LIMIT 10',
+      )
+      .all() as any as GenerationStats['recentGenerations'];
 
     const archetypeMap: Record<string, number> = {};
     for (const row of byArchetype) archetypeMap[row.archetype] = row.c;
@@ -270,19 +310,37 @@ export class ValoricStorage {
     };
   }
 
-  getCellAnalytics(): Array<{ cell_id: string; app_count: number; types: string }> {
-    return this.db.prepare(`
+  getCellAnalytics(): Array<{
+    cell_id: string;
+    app_count: number;
+    types: string;
+  }> {
+    return this.db
+      .prepare(`
       SELECT cell_id, COUNT(DISTINCT app_id) as app_count, GROUP_CONCAT(DISTINCT cell_type) as types
       FROM cells GROUP BY cell_id ORDER BY app_count DESC LIMIT 20
-    `).all() as any as Array<{ cell_id: string; app_count: number; types: string }>;
+    `)
+      .all() as any as Array<{
+      cell_id: string;
+      app_count: number;
+      types: string;
+    }>;
   }
 
-  query(sql: string, params: ReadonlyArray<string | number | bigint | null> = []): unknown[] {
+  query(
+    sql: string,
+    params: ReadonlyArray<string | number | bigint | null> = [],
+  ): unknown[] {
     return this.db.prepare(sql).all(...params) as unknown[];
   }
 
-  checkpoint() { this.db.exec('PRAGMA wal_checkpoint(TRUNCATE);'); }
-  close() { this.checkpoint(); this.db.close(); }
+  checkpoint() {
+    this.db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+  }
+  close() {
+    this.checkpoint();
+    this.db.close();
+  }
 }
 
 // ──────────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type App } from '@valoric/kernel/ir';
+import type { App } from '@valoric/kernel/ir';
 import { fold, type Rt } from '@valoric/kernel/runtime';
 
 const props = defineProps<{
@@ -13,7 +13,15 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  load: [generation: { id: string; intent: string; app: App; rt: Rt; createdAt: number }];
+  load: [
+    generation: {
+      id: string;
+      intent: string;
+      app: App;
+      rt: Rt;
+      createdAt: number;
+    },
+  ];
   remove: [id: string];
 }>();
 

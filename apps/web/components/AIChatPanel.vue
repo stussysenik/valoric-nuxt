@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type App } from '@valoric/kernel/ir';
+import type { App } from '@valoric/kernel/ir';
 import { nextTick, ref, watch } from 'vue';
 import { applyEdit } from '../lib/edit';
 
@@ -13,7 +13,9 @@ const emit = defineEmits<{
   select: [nodeId: string | null];
 }>();
 
-const messages = ref<Array<{ role: 'user' | 'assistant'; content: string }>>([]);
+const messages = ref<
+  Array<{ role: 'user' | 'assistant'; content: string; streaming?: boolean }>
+>([]);
 const input = ref('');
 const loading = ref(false);
 const chatRef = ref<HTMLElement | null>(null);
@@ -55,16 +57,40 @@ function send(message?: string) {
     try {
       const result = applyEdit(props.app, text, props.selectedId);
       emit('mutate', result.app);
-      messages.value.push({ role: 'assistant', content: result.reply });
+      // Stream the reply word by word
+      const words = result.reply.split(' ');
+      let i = 0;
+      const streamInterval = setInterval(() => {
+        if (i < words.length) {
+          const partial = words.slice(0, i + 1).join(' ');
+          const existing = messages.value.find(
+            (m) => m.role === 'assistant' && m.streaming,
+          );
+          if (existing) {
+            existing.content = partial;
+          } else {
+            messages.value.push({
+              role: 'assistant',
+              content: partial,
+              streaming: true,
+            });
+          }
+          i++;
+        } else {
+          clearInterval(streamInterval);
+          const last = messages.value.find((m) => m.streaming);
+          if (last) delete last.streaming;
+          loading.value = false;
+        }
+      }, 40);
     } catch (e: any) {
       messages.value.push({
         role: 'assistant',
-        content: 'Sorry, couldn\'t apply that edit. Try rephrasing.',
+        content: "Sorry, couldn't apply that edit. Try rephrasing.",
       });
-    } finally {
       loading.value = false;
     }
-  }, 300);
+  }, 400);
 }
 
 function clearChat() {
@@ -101,7 +127,7 @@ function clearChat() {
         :class="`chat-${msg.role}`"
       >
         <span class="msg-role">{{ msg.role === 'user' ? 'You' : 'AI' }}</span>
-        <span class="msg-text">{{ msg.content }}</span>
+        <span class="msg-text">{{ msg.content }}<span v-if="msg.streaming" class="stream-cursor">|</span></span>
       </div>
       <div v-if="loading" class="chat-msg chat-assistant">
         <span class="msg-role">AI</span>
@@ -258,6 +284,8 @@ function clearChat() {
   0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
   40% { transform: scale(1); opacity: 1; }
 }
+.stream-cursor { display: inline-block; width: 1px; margin-left: 1px; color: var(--accent); animation: blink 0.8s infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
 /* Input */
 .chat-input {

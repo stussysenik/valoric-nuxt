@@ -13,13 +13,13 @@ import {
 import { computed, ref } from 'vue';
 import {
   addChild,
+  duplicateNode,
   kidsOf,
   makeNode,
   patchContent,
   patchStyle,
   removeNode,
   updateNode,
-  duplicateNode,
 } from '../lib/builder';
 import AIChatPanel from './AIChatPanel.vue';
 
@@ -74,8 +74,7 @@ const layers = computed((): LayerItem[] => {
       k.kind === NodeKind.NEach ||
       k.kind === NodeKind.NScreen;
     let label = kindShort(k);
-    if (k.kind === NodeKind.NText && k.content)
-      label = k.content.slice(0, 28);
+    if (k.kind === NodeKind.NText && k.content) label = k.content.slice(0, 28);
     else if (k.kind === NodeKind.NButton) label = k.label.slice(0, 28);
     items.push({
       id: node.id,
@@ -85,10 +84,7 @@ const layers = computed((): LayerItem[] => {
       isContainer,
     });
     for (const c of kidsOf(k))
-      walk(
-        { id: c.id, k: c.k, style: c.style, role: c.role },
-        depth + 1,
-      );
+      walk({ id: c.id, k: c.k, style: c.style, role: c.role }, depth + 1);
   }
   walk(props.app.root, 0);
   return items;
@@ -118,19 +114,26 @@ function mutate(fn: (app: App) => App) {
 
 function updateContent(key: string, value: string) {
   if (!props.selectedId) return;
-  mutate((app) => patchContent(app, props.selectedId!, { [key]: value } as Partial<NodeKindData>));
+  mutate((app) =>
+    patchContent(app, props.selectedId!, {
+      [key]: value,
+    } as Partial<NodeKindData>),
+  );
 }
 
-function updateStyle(key: keyof Style, value: string | number | boolean | undefined) {
+function updateStyle(
+  key: keyof Style,
+  value: string | number | boolean | undefined,
+) {
   if (!props.selectedId) return;
-  mutate((app) => patchStyle(app, props.selectedId!, { [key]: value } as Partial<Style>));
+  mutate((app) =>
+    patchStyle(app, props.selectedId!, { [key]: value } as Partial<Style>),
+  );
 }
 
 function setRole(role: Role) {
   if (!props.selectedId) return;
-  mutate((app) =>
-    updateNode(app, props.selectedId!, (n) => ({ ...n, role })),
-  );
+  mutate((app) => updateNode(app, props.selectedId!, (n) => ({ ...n, role })));
 }
 
 function toggleDir() {
@@ -146,12 +149,16 @@ function toggleDir() {
 
 function setCols(c: Cols) {
   if (!props.selectedId) return;
-  mutate((app) => patchContent(app, props.selectedId!, { c } as Partial<NodeKindData>));
+  mutate((app) =>
+    patchContent(app, props.selectedId!, { c } as Partial<NodeKindData>),
+  );
 }
 
 function setGap(gap: SpaceRank) {
   if (!props.selectedId) return;
-  mutate((app) => patchContent(app, props.selectedId!, { gap } as Partial<NodeKindData>));
+  mutate((app) =>
+    patchContent(app, props.selectedId!, { gap } as Partial<NodeKindData>),
+  );
 }
 
 function addChildKind(kind: NodeKind) {
@@ -182,7 +189,16 @@ const stepOptions = [
   { v: '4', label: '3XL' },
   { v: '5', label: '4XL' },
 ];
-const fgOptions = ['ink-100', 'ink-90', 'ink-80', 'ink-70', 'ink-60', 'ink-50', 'ink-40', 'ink-30'];
+const fgOptions = [
+  'ink-100',
+  'ink-90',
+  'ink-80',
+  'ink-70',
+  'ink-60',
+  'ink-50',
+  'ink-40',
+  'ink-30',
+];
 const weightOptions = ['400', '500', '600', '700', '800'];
 const alignOptions: { v: Style['align']; label: string }[] = [
   { v: 'left', label: 'Left' },

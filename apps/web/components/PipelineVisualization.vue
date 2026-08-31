@@ -1,17 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import {
   type App,
+  type ChildEntry,
   NodeKind,
   type NodeKindData,
-  type ChildEntry,
 } from '@valoric/kernel/ir';
 import { fold, type Rt } from '@valoric/kernel/runtime';
-import {
-  buildIR,
-  parseIntent,
-  type ParsedIntent,
-} from '../lib/pipeline';
+import { computed, onMounted, ref, watch } from 'vue';
+import { buildIR, type ParsedIntent, parseIntent } from '../lib/pipeline';
+import ValoricNode from './ValoricNode.vue';
 
 const props = defineProps<{
   intent: string;
@@ -23,15 +20,34 @@ const emit = defineEmits<{
 
 // Pipeline stages
 const STAGES = [
-  { id: 'input', label: 'Intent', icon: '⌘' },
-  { id: 'parse', label: 'Parse', icon: '⧉' },
-  { id: 'ir', label: 'IR', icon: '◇' },
-  { id: 'fold', label: 'Fold', icon: '⊞' },
-  { id: 'render', label: 'Render', icon: '◉' },
+  { id: 'input', label: 'Intent', icon: '⌘', desc: 'Natural language input' },
+  { id: 'parse', label: 'Parse', icon: '⧉', desc: 'Archetype + entities' },
+  { id: 'ir', label: 'IR', icon: '◇', desc: 'Typed document model' },
+  { id: 'fold', label: 'Fold', icon: '⊞', desc: 'Evaluate + resolve' },
+  { id: 'render', label: 'Render', icon: '◉', desc: 'Live page output' },
 ] as const;
 
 const activeStage = ref(0);
 const isAnimating = ref(false);
+const autoPlayDone = ref(false);
+
+// Auto-play on mount if intent is present
+onMounted(() => {
+  if (props.intent.trim() && !autoPlayDone.value) {
+    setTimeout(() => playFullPipeline(), 400);
+  }
+});
+
+// Re-play when intent changes
+watch(
+  () => props.intent,
+  () => {
+    autoPlayDone.value = false;
+    if (props.intent.trim()) {
+      setTimeout(() => playFullPipeline(), 200);
+    }
+  },
+);
 
 // Stage 1: Raw input
 const rawInput = computed(() => props.intent);
@@ -95,7 +111,9 @@ function goToStage(i: number) {
 
 // Auto-advance animation
 function playFullPipeline() {
+  if (isAnimating.value || !props.intent.trim()) return;
   isAnimating.value = true;
+  autoPlayDone.value = false;
   activeStage.value = 0;
   let step = 0;
   const interval = setInterval(() => {
@@ -104,8 +122,9 @@ function playFullPipeline() {
     if (step >= STAGES.length - 1) {
       clearInterval(interval);
       isAnimating.value = false;
+      autoPlayDone.value = true;
     }
-  }, 600);
+  }, 700);
 }
 
 // IR tree display helper
@@ -115,11 +134,15 @@ function irTreeSummary(app: App): string {
     const indent = '  '.repeat(depth);
     const kind = NodeKind[k.kind];
     if (k.kind === NodeKind.NText) {
-      lines.push(`${indent}${kind}("${k.content.slice(0, 30)}${k.content.length > 30 ? '…' : ''}")`);
+      lines.push(
+        `${indent}${kind}("${k.content.slice(0, 30)}${k.content.length > 30 ? '…' : ''}")`,
+      );
     } else if (k.kind === NodeKind.NButton) {
       lines.push(`${indent}${kind}("${k.label}")`);
     } else if (k.kind === NodeKind.NStack) {
-      lines.push(`${indent}${kind}(${k.dir === 0 ? 'H' : 'V'}, [${k.kids.length}])`);
+      lines.push(
+        `${indent}${kind}(${k.dir === 0 ? 'H' : 'V'}, [${k.kids.length}])`,
+      );
     } else if (k.kind === NodeKind.NGrid) {
       lines.push(`${indent}${kind}(${k.c + 1}cols, [${k.kids.length}])`);
     } else if (k.kind === NodeKind.NEach) {
@@ -149,7 +172,8 @@ function cellSummary(app: App): string {
 function edgeSummary(app: App): string {
   return app.edges
     .map((e) => {
-      const src = e.src.kind === 0 ? `cell:${e.src.id}` : `field:${(e.src as any).name}`;
+      const src =
+        e.src.kind === 0 ? `cell:${e.src.id}` : `field:${(e.src as any).name}`;
       return `${src} → ${e.dst}`;
     })
     .join('\n');
@@ -160,7 +184,9 @@ function slotSummary(rt: Rt): string {
   const lines: string[] = [];
   for (const [nodeId, slots] of Object.entries(rt.slots)) {
     for (const [slot, val] of Object.entries(slots)) {
-      lines.push(`${nodeId}.${slot} = "${val.slice(0, 40)}${val.length > 40 ? '…' : ''}"`);
+      lines.push(
+        `${nodeId}.${slot} = "${val.slice(0, 40)}${val.length > 40 ? '…' : ''}"`,
+      );
     }
   }
   return lines.join('\n');
@@ -191,6 +217,7 @@ function slotSummary(rt: Rt): string {
 
     <!-- Stage content -->
     <div class="pipeline-content">
+      <Transition name="stage-fade" mode="out-in">
       <!-- Stage 0: Input -->
       <div v-if="activeStage === 0" class="stage-panel">
         <div class="stage-header">
@@ -274,11 +301,18 @@ function slotSummary(rt: Rt): string {
             <span class="stat-label">slots</span>
           </div>
         </div>
+        <!-- Mini render preview -->
+        <div class="render-mini-preview" v-if="irApp && rtResult">
+          <div class="mini-preview-scroll">
+            <ValoricNode :node="irApp.root" :rt="rtResult" :edit-mode="false" :selected-id="null" :hovered-id="null" :node-id="irApp.root.id" />
+          </div>
+        </div>
         <p class="render-note">
           The page you see is the output of this pipeline. Every element is a typed node in the IR.
           Edit anything — the change propagates back through the same substrate.
         </p>
       </div>
+      </Transition>
     </div>
 
     <!-- Navigation -->
@@ -435,6 +469,25 @@ function slotSummary(rt: Rt): string {
   margin: 0 0 6px;
 }
 
+/* ── Mini render preview ── */
+.render-mini-preview {
+  margin-bottom: 16px;
+  border: 1px solid var(--ink-10);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper-10);
+}
+.mini-preview-scroll {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 16px;
+  font-size: 11px;
+  transform: scale(0.7);
+  transform-origin: top left;
+  width: 142.86%;
+  height: calc(240px / 0.7);
+}
+
 /* ── Render stats ── */
 .render-stats {
   display: flex;
@@ -503,5 +556,19 @@ function slotSummary(rt: Rt): string {
   font-family: ui-monospace, monospace;
   color: var(--ink-40);
   letter-spacing: 0.05em;
+}
+
+/* ── Stage transitions ── */
+.stage-fade-enter-active,
+.stage-fade-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.stage-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.stage-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 </style>
