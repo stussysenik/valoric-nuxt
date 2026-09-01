@@ -1,8 +1,3 @@
-// ============================================================
-// VALORIC LOCAL EDIT — rule-based page transformations
-// No API. Pure functions over the IR. Fast, deterministic.
-// ============================================================
-
 import {
   type App,
   app,
@@ -34,7 +29,6 @@ export interface EditResult {
   reply: string;
 }
 
-// --- Main entry: apply a natural-language-like instruction ---
 export function applyEdit(
   currentApp: App,
   instruction: string,
@@ -95,8 +89,6 @@ export function applyEdit(
   // Default: add a generic content section
   return addGenericSection(currentApp, instruction);
 }
-
-// --- Section builders ---
 
 function addPricingSection(currentApp: App): EditResult {
   const kids = getRootKids(currentApp);
@@ -1010,8 +1002,6 @@ function addGenericSection(currentApp: App, description: string): EditResult {
     reply: `Added a new section: "${description.slice(0, 40)}..."`,
   };
 }
-
-// --- Helpers ---
 
 function getRootKids(app: App): ChildEntry[] {
   const k = app.root.k;

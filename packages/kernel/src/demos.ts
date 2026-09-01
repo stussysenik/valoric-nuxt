@@ -1,8 +1,3 @@
-// ============================================================
-// VALORIC DEMOS — hand-crafted showcase apps
-// Pre-built, impressive demo pages for B2B sales.
-// ============================================================
-
 import { buildAxiom } from './axiom';
 import {
   type App,
@@ -39,7 +34,6 @@ export interface DemoConfig {
   build: () => App;
 }
 
-// ---- helper: make a section wrapper ----
 function section(
   id: string,
   gap: SpaceRank,
@@ -49,7 +43,6 @@ function section(
   return child(id, stack(id, Dir.DV, gap, kids, { pad }), 'a0', { pad });
 }
 
-// ---- PULSE — SaaS landing ----
 function buildPulse(): App {
   const featTy = tyRec([
     { name: 'key', ty: tyStr },
@@ -501,7 +494,6 @@ function buildPulse(): App {
   return app(cells, edges, root);
 }
 
-// ---- MARIO'S — Restaurant ----
 function buildMarios(): App {
   const menuTy = tyRec([
     { name: 'key', ty: tyStr },
@@ -825,7 +817,6 @@ function buildMarios(): App {
   return app(cells, edges, root);
 }
 
-// ---- GOODS — E-commerce ----
 function buildGoods(): App {
   const prodTy = tyRec([
     { name: 'key', ty: tyStr },
@@ -1141,7 +1132,6 @@ function buildGoods(): App {
   return app(cells, edges, root);
 }
 
-// ---- STUDIO NORTH — Portfolio ----
 function buildStudioNorth(): App {
   const projTy = tyRec([
     { name: 'key', ty: tyStr },
@@ -1484,7 +1474,6 @@ function buildStudioNorth(): App {
   return app(cells, edges, root);
 }
 
-// ---- MERGE 2025 — Event ----
 function buildMerge(): App {
   const spkTy = tyRec([
     { name: 'key', ty: tyStr },
@@ -1765,7 +1754,6 @@ function buildMerge(): App {
   return app(cells, edges, root);
 }
 
-// ---- MOVE — Fitness ----
 function buildMove(): App {
   const clsTy = tyRec([
     { name: 'key', ty: tyStr },

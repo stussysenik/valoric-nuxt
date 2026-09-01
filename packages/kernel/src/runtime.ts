@@ -1,10 +1,3 @@
-// ============================================================
-// VALORIC RUNTIME — fold(ledger) → Rt → render
-// The evaluator that turns an App into a live page.
-// Handles: cell init, edge wiring, each/repeater instantiation,
-// field resolution within repeaters, screen switching.
-// ============================================================
-
 import {
   type App,
   type CellId,
@@ -24,13 +17,11 @@ import {
   VStr,
 } from './ir';
 
-// --- Rt: the runtime snapshot ---
 export interface Rt {
   cells: Record<CellId, Val>;
   slots: Record<string, Record<string, string>>; // nodeId -> {slot -> value}
 }
 
-// --- Fold: build Rt from App ---
 export function fold(app: App): Rt {
   const cells: Record<CellId, Val> = {};
   for (const c of app.cells) {
@@ -38,25 +29,20 @@ export function fold(app: App): Rt {
   }
   const slots: Record<string, Record<string, string>> = {};
 
-  // Resolve edges — some are global (SCell), some are per-item (SField in each)
   for (const e of app.edges) {
     if (e.src.kind === 0) {
-      // SCell: global resolution
       const srcVal = cells[e.src.id] ?? { kind: ValKind.VStr, s: '' };
       const result = applyFn(e.fn, srcVal, cells);
       if (!slots[e.dst]) slots[e.dst] = {};
       slots[e.dst][e.slot === 0 ? 'text' : 'label'] = valToStr(result);
     }
-    // SField edges are resolved during each-instantiation
   }
 
-  // Walk tree to instantiate each/repeaters
   instantiateEach(app.root.k, app.root.id, app, cells, slots);
 
   return { cells, slots };
 }
 
-// --- Instantiate each nodes: resolve field edges per item ---
 function instantiateEach(
   k: NodeKindData,
   id: string,
@@ -80,7 +66,6 @@ function instantiateEach(
       };
       if (listVal.kind !== ValKind.VList) break;
 
-      // Find SField edges that target this each's template kids
       const fieldEdges = app.edges.filter((e) => e.src.kind === 1);
 
       listVal.items.forEach((item, idx) => {
@@ -90,7 +75,6 @@ function instantiateEach(
             : { kind: ValKind.VRec, fields: { value: item } };
         const instanceId = `${id}__${idx}`;
 
-        // Resolve field edges for this item
         for (const e of fieldEdges) {
           const fieldName = e.src.kind === 1 ? e.src.name : '';
           const fieldVal = itemRec.fields[fieldName] ?? {
@@ -99,7 +83,6 @@ function instantiateEach(
           };
           const result = applyFn(e.fn, fieldVal, cells);
 
-          // The edge targets a template kid — map to instance
           const templateKid = findTemplateKid(k.kids, e.dst);
           if (templateKid) {
             const instanceKidId = `${instanceId}__${e.dst}`;
@@ -109,7 +92,6 @@ function instantiateEach(
           }
         }
 
-        // Recurse into template kids for nested each
         for (const kid of k.kids) {
           instantiateEach(kid.k, `${instanceId}__${kid.id}`, app, cells, slots);
         }
@@ -281,7 +263,6 @@ export function valToStr(v: Val): string {
   }
 }
 
-// --- Walk: iterate all nodes in the tree ---
 export function walkNodes(
   app: App,
   fn: (node: NodeKindData, id: string, parent?: ChildEntry) => void,
@@ -294,7 +275,6 @@ export function walkNodes(
   walkNode(app.root.id, app.root.k);
 }
 
-// --- Resolve slot value for a node ---
 export function resolveSlot(
   rt: Rt,
   nodeId: string,
@@ -303,7 +283,6 @@ export function resolveSlot(
   return rt.slots[nodeId]?.[slot] ?? '';
 }
 
-// --- Get cell value ---
 export function getCell(rt: Rt, id: CellId): Val {
   return rt.cells[id] ?? { kind: ValKind.VStr, s: '' };
 }

@@ -1,8 +1,3 @@
-// ============================================================
-// PIPELINE — exposes intermediate stages for visualization
-// Wraps the kernel's parseIntent to surface the IR construction step.
-// ============================================================
-
 import { type App, parseIntent as kernelParseIntent } from '@valoric/kernel';
 
 export interface ParsedIntent {
@@ -12,15 +7,10 @@ export interface ParsedIntent {
   raw: string;
 }
 
-/**
- * Parse intent string into structured data (without building the full App).
- * Mirrors the kernel's internal extractIntent for visualization.
- */
 export function parseIntent(input: string): ParsedIntent {
   const raw = input.trim();
   const lower = raw.toLowerCase();
 
-  // Detect archetype (mirrors kernel/parser.ts)
   let archetype = 'landing';
   if (/(restaurant|cafe|pizza|burger|food|menu|dining)/.test(lower))
     archetype = 'restaurant';
@@ -40,7 +30,6 @@ export function parseIntent(input: string): ParsedIntent {
   else if (/(fitness|gym|health|workout|yoga)/.test(lower))
     archetype = 'fitness';
 
-  // Extract name
   let name = 'Untitled';
   const nameMatch = raw.match(
     /(?:called|named|for)\s+["']?([A-Z][A-Za-z0-9' ]{1,40})["']?/,
@@ -51,7 +40,6 @@ export function parseIntent(input: string): ParsedIntent {
     if (forMatch) name = forMatch[1].trim();
   }
 
-  // Extract params
   const params: Record<string, string> = {};
   const itemsMatch = raw.match(
     /(?:with|featuring|including|offering)\s+(.+?)(?:\.|$)/i,
@@ -69,11 +57,6 @@ export function parseIntent(input: string): ParsedIntent {
   return { archetype, name, params, raw };
 }
 
-/**
- * Build IR from intent string — delegates to the kernel.
- */
 export function buildIR(intent: ParsedIntent): App {
-  // Reconstruct an intent-like string for the kernel parser
-  // The kernel's parseIntent handles the full pipeline
   return kernelParseIntent(intent.raw);
 }

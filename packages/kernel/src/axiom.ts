@@ -1,14 +1,3 @@
-// ============================================================
-// AXIOM — the reference demo
-// A product studio landing page where every pixel earns its
-// place. Demonstrates the full IR substrate: typed data,
-// edge wiring, repeater instantiation, role-based semantics,
-// and precise alignment (horizontal + vertical).
-//
-// Studio Ghibli principle: nothing accidental. Every character
-// in its right place. Every gap intentional. Every role clear.
-// ============================================================
-
 import {
   type App,
   app,
@@ -36,7 +25,6 @@ import {
 } from './ir';
 
 export function buildAxiom(): App {
-  // ── Data model ──
   const featureTy = tyRec([
     { name: 'key', ty: tyStr },
     { name: 'name', ty: tyStr },
@@ -138,11 +126,7 @@ export function buildAxiom(): App {
     edge({ kind: 1, name: 'feat' }, { kind: 0 }, 'price-feat', Slot.SText),
   ];
 
-  // ── Node tree ──
   const kids: ChildEntry[] = [
-    // ═══ HERO ═══
-    // Vertical stack, centered, large gap. The hero is a "still frame":
-    // title + tagline + CTA + proof, all baseline-aligned.
     child(
       'hero',
       stack(
@@ -177,7 +161,6 @@ export function buildAxiom(): App {
             { step: '2', fg: 'ink-60', align: 'center' },
             Role.RBody,
           ),
-          // CTA row: button + input, horizontally centered, baseline-aligned
           child(
             'hero-cta-row',
             stack(
@@ -232,7 +215,6 @@ export function buildAxiom(): App {
             'aV',
             { pad: SpaceRank.Inline, align: 'center' },
           ),
-          // Proof stats: horizontal, between, mono
           child(
             'hero-proof',
             text(
@@ -255,7 +237,6 @@ export function buildAxiom(): App {
       { pad: SpaceRank.Sections, align: 'center' },
     ),
 
-    // ═══ FEATURES ═══
     child(
       'features-section',
       stack(
@@ -263,7 +244,6 @@ export function buildAxiom(): App {
         Dir.DV,
         SpaceRank.Between,
         [
-          // Section label: editorial flag, tracked uppercase
           child(
             'feat-label',
             text('feat-label', 'Features', {
@@ -283,7 +263,6 @@ export function buildAxiom(): App {
             },
             Role.RNote,
           ),
-          // Section heading
           child(
             'feat-head',
             text('feat-head', 'Everything you need to ship with intent', {
@@ -296,7 +275,6 @@ export function buildAxiom(): App {
             { step: '3', fg: 'ink-100', weight: '700', align: 'center' },
             Role.RSub,
           ),
-          // Feature grid: 3 columns, each card is a vertical stack
           child(
             'feat-grid',
             each(
@@ -358,7 +336,6 @@ export function buildAxiom(): App {
       { pad: SpaceRank.Page },
     ),
 
-    // ═══ PRICING ═══
     child(
       'pricing-section',
       stack(
@@ -397,7 +374,6 @@ export function buildAxiom(): App {
             { step: '3', fg: 'ink-100', weight: '700', align: 'center' },
             Role.RSub,
           ),
-          // Pricing cards: horizontal on desktop, each card is a column
           child(
             'price-grid',
             each(
@@ -421,7 +397,6 @@ export function buildAxiom(): App {
                         'a0',
                         { step: '1', fg: 'ink-100', weight: '700' },
                       ),
-                      // Price row: amount + per, baseline-aligned
                       child(
                         'price-row',
                         stack(
@@ -493,7 +468,6 @@ export function buildAxiom(): App {
       { pad: SpaceRank.Page },
     ),
 
-    // ═══ CTA ═══
     child(
       'cta-section',
       stack(
@@ -562,7 +536,6 @@ export function buildAxiom(): App {
       { pad: SpaceRank.Sections, align: 'center' },
     ),
 
-    // ═══ FOOTER ═══
     child(
       'footer',
       text('footer', '© 2025 Axiom · Built with Valoric · Intent → IR → page', {

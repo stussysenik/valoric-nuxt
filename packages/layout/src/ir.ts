@@ -1,12 +1,3 @@
-// ============================================================
-// VALORIC LAYOUT IR — the geometric substrate
-// Pure 2D box geometry. No semantics (no "button", no "text").
-// This is the "still frame": position, order, size, gaps, margins.
-// Composes with @valoric/kernel (semantic IR) — that says *what*,
-// this says *where*. Modeled on Yoga's box model.
-// ============================================================
-
-// --- Flow direction ---
 export type Dir = 'row' | 'col';
 
 // --- Axis alignment ---

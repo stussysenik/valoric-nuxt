@@ -1,8 +1,3 @@
-// ============================================================
-// VALORIC PARSER — human English intent → typed IR (App)
-// The compiler front-end. Turns sentences into running apps.
-// ============================================================
-
 import {
   type App,
   app,
@@ -28,7 +23,6 @@ import {
   tyStr,
 } from './ir';
 
-// --- Intent patterns ---
 interface Intent {
   archetype: string;
   name: string;
@@ -36,7 +30,6 @@ interface Intent {
   raw: string;
 }
 
-// --- Main entry: parse intent string into App ---
 export function parseIntent(input: string): App {
   const intent = extractIntent(input);
   return buildFromIntent(intent);
@@ -46,7 +39,6 @@ function extractIntent(input: string): Intent {
   const raw = input.trim();
   const lower = raw.toLowerCase();
 
-  // Detect archetype
   let archetype = 'landing';
   if (/(restaurant|cafe|pizza|burger|food|menu|dining)/.test(lower))
     archetype = 'restaurant';
@@ -66,7 +58,6 @@ function extractIntent(input: string): Intent {
   else if (/(fitness|gym|health|workout|yoga)/.test(lower))
     archetype = 'fitness';
 
-  // Extract name
   let name = 'Untitled';
   const nameMatch = raw.match(
     /(?:called|named|for)\s+["']?([A-Z][A-Za-z0-9' ]{1,40})["']?/,
@@ -77,7 +68,6 @@ function extractIntent(input: string): Intent {
     if (forMatch) name = forMatch[1].trim();
   }
 
-  // Extract params
   const params: Record<string, string> = {};
   const itemsMatch = raw.match(
     /(?:with|featuring|including|offering)\s+(.+?)(?:\.|$)/i,
@@ -117,8 +107,6 @@ function buildFromIntent(intent: Intent): App {
       return buildLanding(intent);
   }
 }
-
-// --- Archetype builders ---
 
 function buildLanding(intent: Intent): App {
   const tagline = intent.params.tagline || 'Built with intent.';
@@ -1145,7 +1133,6 @@ function buildFitness(intent: Intent): App {
   return app(cells, edges, root);
 }
 
-// --- Helpers ---
 function parseItems(itemsStr?: string): string[] {
   if (!itemsStr) return [];
   return itemsStr

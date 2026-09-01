@@ -1,9 +1,3 @@
-// ============================================================
-// VALORIC LAYOUT SOLVER — the "still frame" engine
-// A minimal flexbox solver. Box tree + viewport → geometry tree.
-// Modeled on Yoga: resolves fill/auto/fixed sizing, gap, padding,
-// margin, and alignment. No wrap, no min/max (v1 = the still).
-//
 // Coordinate contract:
 //   - solve() returns a Rect tree. Each rect's (x,y,w,h) is the
 //     box's CONTENT box, expressed in the PARENT's content space.

@@ -1,13 +1,6 @@
-// ============================================================
-// VALORIC IR — the typed intermediate representation
-// Ported from kernel/ir/Ir.hx. The substrate of the product.
-// ============================================================
-
-// --- Identity types ---
 export type NodeId = string;
 export type CellId = string;
 
-// --- Enums ---
 export enum Dir {
   DH,
   DV,
@@ -292,7 +285,6 @@ export interface PRow {
 }
 export type Step = PKey | PField | PRow;
 
-// --- Style ---
 export interface Style {
   align?: 'left' | 'center' | 'right';
   bg?: string;
@@ -311,7 +303,6 @@ export interface Style {
   weight?: string;
 }
 
-// --- Roles ---
 export enum Role {
   RHead,
   RSub,
@@ -324,7 +315,6 @@ export enum Role {
   RNone,
 }
 
-// --- Node kinds ---
 export enum NodeKind {
   NStack,
   NText,
@@ -413,14 +403,12 @@ export interface Node {
   role?: Role;
 }
 
-// --- Cell ---
 export interface Cell {
   id: CellId;
   ty: Ty;
   init?: Val;
 }
 
-// --- App (the root document) ---
 export interface App {
   v: 0;
   cells: Cell[];
@@ -428,7 +416,6 @@ export interface App {
   root: Node;
 }
 
-// --- Constructors ---
 export const str = (s: string): VStr => ({ kind: ValKind.VStr, s });
 export const int = (i: number): VInt => ({ kind: ValKind.VInt, i });
 export const bool = (b: boolean): VBool => ({ kind: ValKind.VBool, b });

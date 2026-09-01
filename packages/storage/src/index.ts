@@ -1,26 +1,6 @@
-// ============================================================
-// VALORIC STORAGE — SQLite (node:sqlite) + DuckDB analytics
-//
-// SQLite (WAL mode):    concurrent-safe app storage, zero native deps
-// DuckDB:               analytical queries over the IR substrate
-//
-// The IR you generate is the data you query. Every page is a typed
-// document — and now every typed document is persistent + queryable.
-//
-// Key insight (from the MotherDuck/WAL/GIS brief):
-//   - WAL mode allows concurrent reads while writing (no "database locked")
-//   - DuckDB reads SQLite files directly for ASOF joins, sampling, pivot
-//   - MotherDuck pushes local analytics to cloud for team collaboration
-//   - SpatiaLite + DuckDB spatial = GIS over your app data
-// ============================================================
-
 import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-
-// ──────────────────────────────────────────────────────────────
-//  SCHEMA
-// ──────────────────────────────────────────────────────────────
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS apps (
@@ -84,10 +64,6 @@ CREATE INDEX IF NOT EXISTS idx_cells_app ON cells(app_id);
 CREATE INDEX IF NOT EXISTS idx_edges_app ON edges(app_id);
 `;
 
-// ──────────────────────────────────────────────────────────────
-//  TYPES
-// ──────────────────────────────────────────────────────────────
-
 export interface StoredApp {
   id: string;
   name: string;
@@ -119,10 +95,6 @@ export interface GenerationStats {
   }>;
 }
 
-// ──────────────────────────────────────────────────────────────
-//  STORAGE CLASS
-// ──────────────────────────────────────────────────────────────
-
 export class ValoricStorage {
   private db: DatabaseSync;
 
@@ -136,8 +108,6 @@ export class ValoricStorage {
   }
 
   private init() {
-    // WAL mode: the key to safe concurrency.
-    // DuckDB can read a consistent snapshot while the app writes.
     this.db.exec('PRAGMA journal_mode = WAL;');
     this.db.exec('PRAGMA synchronous = NORMAL;');
     this.db.exec('PRAGMA foreign_keys = ON;');
@@ -156,14 +126,24 @@ export class ValoricStorage {
   }): string {
     const now = Date.now();
     const irJson = JSON.stringify(app.ir);
-    const ir = app.ir as any;
+    interface IrCell {
+      id: string;
+      ty?: { kind: number };
+      init?: { kind: number };
+    }
+    interface IrEdge {
+      src: { kind: number; id?: string; name?: string };
+      fn: { kind: number };
+      dst: string;
+      slot: number;
+    }
+    const ir = app.ir as { root: { k: unknown }; cells: IrCell[]; edges: IrEdge[] };
 
-    const nodeCount = countNodes(ir.root?.k || ir.root);
-    const cellCount = ir.cells?.length || 0;
-    const edgeCount = ir.edges?.length || 0;
+    const nodeCount = countNodes(ir.root?.k ?? ir.root);
+    const cellCount = ir.cells?.length ?? 0;
+    const edgeCount = ir.edges?.length ?? 0;
     const byteSize = app.ssgHtml ? new Blob([app.ssgHtml]).size : 0;
 
-    // Upsert app
     this.db
       .prepare(`
       INSERT INTO apps (id, name, archetype, intent, ir_json, ssg_html, created_at, updated_at, generated_ms, node_count, cell_count, edge_count, byte_size)
@@ -188,7 +168,6 @@ export class ValoricStorage {
         byteSize,
       );
 
-    // Log generation
     this.db
       .prepare(`
       INSERT INTO generations (app_id, intent, archetype, created_at, generated_ms, node_count)
@@ -203,7 +182,6 @@ export class ValoricStorage {
         nodeCount,
       );
 
-    // Flatten cells for DuckDB analytics
     if (ir.cells?.length) {
       const stmt = this.db.prepare(`
         INSERT INTO cells (app_id, cell_id, cell_type, init_kind, init_value, created_at)
@@ -221,7 +199,6 @@ export class ValoricStorage {
       }
     }
 
-    // Flatten edges for DuckDB analytics
     if (ir.edges?.length) {
       const stmt = this.db.prepare(`
         INSERT INTO edges (app_id, src_kind, src_value, fn_kind, dst_node, slot, created_at)
@@ -229,8 +206,7 @@ export class ValoricStorage {
       `);
       for (const edge of ir.edges) {
         const srcKind = edge.src.kind === 0 ? 'SCell' : 'SField';
-        const srcVal =
-          edge.src.kind === 0 ? (edge.src as any).id : (edge.src as any).name;
+        const srcVal = edge.src.kind === 0 ? edge.src.id ?? '' : edge.src.name ?? '';
         stmt.run(
           app.id,
           srcKind,
@@ -243,7 +219,6 @@ export class ValoricStorage {
       }
     }
 
-    // Tags
     if (app.tags?.length) {
       const stmt = this.db.prepare(
         'INSERT OR IGNORE INTO app_tags (app_id, tag) VALUES (?, ?)',
@@ -263,7 +238,7 @@ export class ValoricStorage {
   listApps(limit = 50, offset = 0): StoredApp[] {
     return this.db
       .prepare('SELECT * FROM apps ORDER BY created_at DESC LIMIT ? OFFSET ?')
-      .all(limit, offset) as any as StoredApp[];
+      .all(limit, offset) as unknown as StoredApp[];
   }
 
   listByArchetype(archetype: string, limit = 20): StoredApp[] {
@@ -271,7 +246,7 @@ export class ValoricStorage {
       .prepare(
         'SELECT * FROM apps WHERE archetype = ? ORDER BY created_at DESC LIMIT ?',
       )
-      .all(archetype, limit) as any as StoredApp[];
+      .all(archetype, limit) as unknown as StoredApp[];
   }
 
   deleteApp(id: string): boolean {
@@ -281,22 +256,22 @@ export class ValoricStorage {
 
   getStats(): GenerationStats {
     const total = (
-      this.db.prepare('SELECT COUNT(*) as c FROM apps').get() as any
+      this.db.prepare('SELECT COUNT(*) as c FROM apps').get() as unknown as { c: number }
     ).c;
     const byArchetype = this.db
       .prepare('SELECT archetype, COUNT(*) as c FROM apps GROUP BY archetype')
-      .all() as any as Array<{ archetype: string; c: number }>;
+      .all() as unknown as Array<{ archetype: string; c: number }>;
     const avgNodes =
-      (this.db.prepare('SELECT AVG(node_count) as avg FROM apps').get() as any)
-        ?.avg || 0;
+      (this.db.prepare('SELECT AVG(node_count) as avg FROM apps').get() as unknown as { avg: number })
+        .avg || 0;
     const avgBytes =
-      (this.db.prepare('SELECT AVG(byte_size) as avg FROM apps').get() as any)
-        ?.avg || 0;
+      (this.db.prepare('SELECT AVG(byte_size) as avg FROM apps').get() as unknown as { avg: number })
+        .avg || 0;
     const recent = this.db
       .prepare(
         'SELECT id, name, archetype, created_at, node_count FROM apps ORDER BY created_at DESC LIMIT 10',
       )
-      .all() as any as GenerationStats['recentGenerations'];
+      .all() as unknown as GenerationStats['recentGenerations'];
 
     const archetypeMap: Record<string, number> = {};
     for (const row of byArchetype) archetypeMap[row.archetype] = row.c;
@@ -320,7 +295,7 @@ export class ValoricStorage {
       SELECT cell_id, COUNT(DISTINCT app_id) as app_count, GROUP_CONCAT(DISTINCT cell_type) as types
       FROM cells GROUP BY cell_id ORDER BY app_count DESC LIMIT 20
     `)
-      .all() as any as Array<{
+      .all() as unknown as Array<{
       cell_id: string;
       app_count: number;
       types: string;
@@ -343,20 +318,9 @@ export class ValoricStorage {
   }
 }
 
-// ──────────────────────────────────────────────────────────────
-//  DUCKDB ANALYTICS
-// ──────────────────────────────────────────────────────────────
-
 export class ValoricAnalytics {
-  /**
-   * Generate DuckDB SQL for analytical patterns over the SQLite data.
-   * Run these inside DuckDB (local or MotherDuck) after attaching the SQLite file.
-   *
-   * DuckDB reads SQLite directly: ATTACH 'valoric.db' AS sqlite_db;
-   */
   constructor(private sqlitePath: string) {}
 
-  /** ASOF join: match each generation with the previous to compute time gaps */
   generationTimeline(): string {
     return `
       SELECT app_id, archetype, node_count, created_at,
@@ -365,12 +329,10 @@ export class ValoricAnalytics {
     `;
   }
 
-  /** Randomized sampling for ML training — no need to load all rows */
   sample(table: string, percent: number): string {
     return `SELECT * FROM ${table} USING SAMPLE ${percent}% (bernoulli);`;
   }
 
-  /** Pivot: apps by archetype and size bucket */
   pivotArchetypes(): string {
     return `
       SELECT archetype,
@@ -383,7 +345,6 @@ export class ValoricAnalytics {
     `;
   }
 
-  /** Cell type usage across all apps */
   cellUsage(): string {
     return `
       SELECT cell_type, COUNT(*) as total_cells,
@@ -392,7 +353,6 @@ export class ValoricAnalytics {
     `;
   }
 
-  /** Edge function wiring patterns */
   edgeWiring(): string {
     return `
       SELECT fn_kind, COUNT(*) as total, COUNT(DISTINCT app_id) as apps_using
@@ -400,7 +360,6 @@ export class ValoricAnalytics {
     `;
   }
 
-  /** Push local analytics to MotherDuck for team sharing */
   pushToMotherDuck(mdDatabase: string): string {
     return `
       ATTACH '${mdDatabase}' AS md;
@@ -410,14 +369,11 @@ export class ValoricAnalytics {
   }
 }
 
-// ──────────────────────────────────────────────────────────────
-//  HELPERS
-// ──────────────────────────────────────────────────────────────
-
-function countNodes(k: any): number {
-  if (!k) return 0;
+function countNodes(k: unknown): number {
+  if (!k || typeof k !== 'object') return 0;
   let count = 1;
-  if (k.kids) for (const kid of k.kids) count += countNodes(kid.k);
+  const kids = (k as { kids?: Array<{ k: unknown }> }).kids;
+  if (kids) for (const kid of kids) count += countNodes(kid.k);
   return count;
 }
 

@@ -7,7 +7,7 @@ const storageSrc = resolve(__dirname, '../../packages/storage/src');
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
-  devtools: { enabled: false },
+  devtools: { enabled: true },
   imports: { autoImport: true },
   typescript: { strict: true },
   nitro: {

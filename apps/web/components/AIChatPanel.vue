@@ -83,7 +83,7 @@ function send(message?: string) {
           loading.value = false;
         }
       }, 40);
-    } catch (e: any) {
+    } catch {
       messages.value.push({
         role: 'assistant',
         content: "Sorry, couldn't apply that edit. Try rephrasing.",

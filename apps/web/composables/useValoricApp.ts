@@ -1,5 +1,5 @@
-// Composable: all showcase + builder state and logic
-// Extracted from the original app.vue for use in pages/index.vue
+// Composable: all CMS builder state and logic
+// Used by pages/cms.vue — the actual product
 
 import { type DemoConfig, demos, getDemo } from '@valoric/kernel/demos';
 import {
@@ -11,8 +11,13 @@ import {
 import { parseIntent } from '@valoric/kernel/parser';
 import { fold, type Rt } from '@valoric/kernel/runtime';
 import { compile as compileSSG } from '@valoric/ssg';
-import { getStorage } from '@valoric/storage';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import {
+  buildShareUrl,
+  copyShareLink,
+  parseShareFromUrl,
+  updateUrlForApp,
+} from './useUrlState';
 import {
   canRedo as canRedoHistory,
   canUndo as canUndoHistory,
@@ -30,7 +35,7 @@ export function useValoricApp() {
   const mode = ref<'intent' | 'url'>('intent');
   const currentApp = ref<App | null>(null);
   const rt = ref<Rt | null>(null);
-  const showDemo = ref(false);
+  const showDemo = ref(true);
   const transitioning = ref(false);
   const inputFocused = ref(false);
 
@@ -49,17 +54,11 @@ export function useValoricApp() {
   const generationError = ref<string | null>(null);
 
   function loadGenerations(): Generation[] {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) as Generation[] : [];
   }
   function saveGenerations() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(generations.value));
-    } catch {}
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(generations.value));
   }
   function addToHistory(app: App, folded: Rt, intentText: string) {
     generations.value.unshift({
@@ -76,6 +75,7 @@ export function useValoricApp() {
   function loadGeneration(gen: Generation) {
     transitioning.value = true;
     activeDemo.value = null;
+    activeGenerationId.value = gen.id;
     const url = new URL(window.location.href);
     url.searchParams.delete('demo');
     window.history.pushState({}, '', url.toString());
@@ -86,6 +86,9 @@ export function useValoricApp() {
       showDemo.value = true;
       viewMode.value = 'edit';
       selectedId.value = null;
+      lastIntentForUrl = gen.intent;
+      updateUrlForApp(gen.app, gen.intent, true);
+      shareUrl.value = buildShareUrl(gen.app, gen.intent);
       transitioning.value = false;
     }, 150);
   }
@@ -121,12 +124,14 @@ export function useValoricApp() {
     historyState.value = undoHistory(historyState.value);
     currentApp.value = historyState.value.present;
     rt.value = fold(historyState.value.present);
+    scheduleUrlUpdate();
   }
   function redo() {
     if (!historyState.value || !canRedoHistory(historyState.value)) return;
     historyState.value = redoHistory(historyState.value);
     currentApp.value = historyState.value.present;
     rt.value = fold(historyState.value.present);
+    scheduleUrlUpdate();
   }
 
   // Placeholder cycling
@@ -180,6 +185,7 @@ export function useValoricApp() {
   function loadDemo(demo: DemoConfig) {
     transitioning.value = true;
     activeDemo.value = demo;
+    activeGenerationId.value = null;
     const url = new URL(window.location.href);
     url.searchParams.set('demo', demo.id);
     window.history.pushState({}, '', url.toString());
@@ -191,6 +197,9 @@ export function useValoricApp() {
       showDemo.value = true;
       viewMode.value = 'edit';
       selectedId.value = null;
+      lastIntentForUrl = demo.name;
+      updateUrlForApp(app, demo.name, true);
+      shareUrl.value = buildShareUrl(app, demo.name);
       transitioning.value = false;
     }, 150);
   }
@@ -199,7 +208,12 @@ export function useValoricApp() {
     transitioning.value = true;
     const url = new URL(window.location.href);
     url.searchParams.delete('demo');
+    url.searchParams.delete('d');
+    url.searchParams.delete('i');
     window.history.pushState({}, '', url.toString());
+    shareUrl.value = '';
+    lastIntentForUrl = '';
+    activeGenerationId.value = null;
     setTimeout(() => {
       currentApp.value = null;
       rt.value = null;
@@ -223,14 +237,15 @@ export function useValoricApp() {
       currentApp.value = app;
       rt.value = folded;
       activeDemo.value = null;
+      activeGenerationId.value = null;
       initHistory(app);
       addToHistory(app, folded, input);
 
-      // Persist to SQLite
-      try {
-        const storage = getStorage();
-        const appId = `app_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-        storage.saveApp({
+      // Persist to SQLite via server endpoint
+      const appId = `app_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      $fetch('/api/apps', {
+        method: 'POST',
+        body: {
           id: appId,
           name: extractName(input),
           archetype: detectArchetype(input),
@@ -238,15 +253,18 @@ export function useValoricApp() {
           ir: app,
           generatedMs,
           tags: ['generated', detectArchetype(input)],
-        });
-      } catch {}
+        },
+      }).catch(() => {});
 
       showDemo.value = true;
       viewMode.value = 'edit';
       selectedId.value = null;
       intent.value = '';
-    } catch (e: any) {
-      generationError.value = e.message || 'Generation failed';
+      lastIntentForUrl = input;
+      updateUrlForApp(app, input, true);
+      shareUrl.value = buildShareUrl(app, input);
+    } catch (e) {
+      generationError.value = e instanceof Error ? e.message : 'Generation failed';
     } finally {
       generating.value = false;
     }
@@ -297,6 +315,7 @@ export function useValoricApp() {
     currentApp.value = app;
     rt.value = fold(app);
     pushToHistory(app);
+    scheduleUrlUpdate();
   }
   function handleSelect(nodeId: string | null) {
     selectedId.value = nodeId;
@@ -337,6 +356,13 @@ export function useValoricApp() {
   const exportStats = ref<any>(null);
   const copyState = ref('Copy HTML');
 
+  // URL state persistence
+  const shareUrl = ref('');
+  const copiedLink = ref(false);
+  const activeGenerationId = ref<string | null>(null);
+  let urlUpdateTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastIntentForUrl = '';
+
   function exportHTML() {
     if (!currentApp.value || !rt.value) return;
     const result = compileSSG(currentApp.value, rt.value, {
@@ -369,6 +395,28 @@ export function useValoricApp() {
         copyState.value = 'Copy HTML';
       }, 2000);
     }
+  }
+
+  // URL sync — debounced pushState so every edit becomes a history entry
+  function scheduleUrlUpdate() {
+    if (urlUpdateTimer) clearTimeout(urlUpdateTimer);
+    urlUpdateTimer = setTimeout(() => {
+      if (currentApp.value) {
+        updateUrlForApp(currentApp.value, lastIntentForUrl, false);
+        shareUrl.value = buildShareUrl(currentApp.value, lastIntentForUrl);
+      }
+    }, 600);
+  }
+
+  function setIntentForUrl(intent: string) {
+    lastIntentForUrl = intent;
+  }
+
+  async function copyLink() {
+    if (!currentApp.value) return;
+    const ok = await copyShareLink(currentApp.value, lastIntentForUrl);
+    copiedLink.value = ok;
+    setTimeout(() => { copiedLink.value = false; }, 2000);
   }
 
   // Status
@@ -434,12 +482,59 @@ export function useValoricApp() {
   onMounted(() => {
     generations.value = loadGenerations();
     if (!showDemo.value) startPlaceholderCycle();
-    window.addEventListener('popstate', () => {});
     window.addEventListener('keydown', onDemoKeydown);
+
+    // Load demo from ?demo= query param on mount
+    const urlParams = new URLSearchParams(window.location.search);
+    const demoId = urlParams.get('demo');
+    if (demoId) {
+      const demo = getDemo(demoId);
+      if (demo) {
+        loadDemo(demo);
+        return;
+      }
+    }
+
+    // Load from shared URL on mount
+    const shared = parseShareFromUrl();
+    if (shared) {
+      transitioning.value = true;
+      activeDemo.value = null;
+      currentApp.value = shared.app;
+      rt.value = shared.rt;
+      lastIntentForUrl = shared.intent;
+      initHistory(shared.app);
+      shareUrl.value = buildShareUrl(shared.app, shared.intent);
+      setTimeout(() => {
+        showDemo.value = true;
+        viewMode.value = 'edit';
+        selectedId.value = null;
+        transitioning.value = false;
+      }, 150);
+    }
+
+    // Handle browser back/forward
+    window.addEventListener('popstate', () => {
+      const fromUrl = parseShareFromUrl();
+      if (fromUrl) {
+        currentApp.value = fromUrl.app;
+        rt.value = fromUrl.rt;
+        lastIntentForUrl = fromUrl.intent;
+        initHistory(fromUrl.app);
+        showDemo.value = true;
+        shareUrl.value = buildShareUrl(fromUrl.app, fromUrl.intent);
+      } else {
+        currentApp.value = null;
+        rt.value = null;
+        showDemo.value = false;
+        shareUrl.value = '';
+      }
+    });
   });
   onUnmounted(() => {
     window.removeEventListener('keydown', onDemoKeydown);
     stopPlaceholderCycle();
+    if (urlUpdateTimer) clearTimeout(urlUpdateTimer);
   });
 
   return {
@@ -471,6 +566,11 @@ export function useValoricApp() {
     exportStats,
     copyState,
     copyShareUrl,
+    shareUrl,
+    copiedLink,
+    copyLink,
+    activeGenerationId,
+    setIntentForUrl,
     devicePresets,
     statusText,
     loadDemo,

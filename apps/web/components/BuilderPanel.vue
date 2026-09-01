@@ -251,6 +251,17 @@ const isContainer = computed(() =>
       selectedNode.value.k.kind === NodeKind.NScreen
     : false,
 );
+
+const gridCols = computed(() => {
+  const k = selectedNode.value?.k;
+  return k?.kind === NodeKind.NGrid ? k.c : undefined;
+});
+
+const nodeGap = computed(() => {
+  const k = selectedNode.value?.k;
+  if (k?.kind === NodeKind.NStack || k?.kind === NodeKind.NGrid) return k.gap;
+  return undefined;
+});
 </script>
 
 <template>
@@ -379,7 +390,7 @@ const isContainer = computed(() =>
                 v-for="c in colOptions"
                 :key="c.v"
                 class="seg-btn"
-                :class="{ 'seg-active': (selectedNode.k as any).c === c.v }"
+                :class="{ 'seg-active': gridCols === c.v }"
                 @click="setCols(c.v)"
               >{{ c.label }}</button>
             </div>
@@ -393,7 +404,7 @@ const isContainer = computed(() =>
                 v-for="g in gapOptions"
                 :key="g.v"
                 class="seg-btn"
-                :class="{ 'seg-active': (selectedNode.k as any).gap === g.v }"
+                :class="{ 'seg-active': nodeGap === g.v }"
                 @click="setGap(g.v)"
               >{{ g.label }}</button>
             </div>

@@ -1,8 +1,3 @@
-// ============================================================
-// VALORIC RENDERER — IR Style → Uno CSS class string
-// Maps the typed style model to atomic utility classes.
-// ============================================================
-
 import {
   Cols,
   Dir,
@@ -13,11 +8,8 @@ import {
   type Style,
 } from './ir';
 
-// --- Responsive grid for each/repeater containers ---
-// When an NEach has many items, it should be a grid, not a vertical stack.
 const EACH_GRID_COLS = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6';
 
-// --- Step scale (typographic ranks — responsive) ---
 const STEP_CLASSES: Record<string, string> = {
   '-2': 'text-xs leading-tight',
   '-1': 'text-xs sm:text-sm leading-snug',
@@ -31,7 +23,6 @@ const STEP_CLASSES: Record<string, string> = {
   mono1: 'text-sm sm:text-base font-mono leading-normal',
 };
 
-// --- Foreground colors (ink) ---
 const FG_CLASSES: Record<string, string> = {
   'ink-10': 'text-gray-100',
   'ink-20': 'text-gray-200',
@@ -45,7 +36,6 @@ const FG_CLASSES: Record<string, string> = {
   'ink-100': 'text-gray-950',
 };
 
-// --- Background colors ---
 const BG_CLASSES: Record<string, string> = {
   'paper-10': 'bg-white',
   'paper-20': 'bg-gray-50',
@@ -53,7 +43,6 @@ const BG_CLASSES: Record<string, string> = {
   'ink-90': 'bg-gray-900',
 };
 
-// --- Space ranks → padding (responsive: less on mobile, more on desktop) ---
 const PAD_CLASSES: Record<number, string> = {
   [SpaceRank.Micro]: 'p-1',
   [SpaceRank.Inline]: 'px-3 py-2',
@@ -64,7 +53,6 @@ const PAD_CLASSES: Record<number, string> = {
   [SpaceRank.Page]: 'p-4 sm:p-8 md:p-12 lg:p-16',
 };
 
-// --- Weight ---
 const WEIGHT_CLASSES: Record<string, string> = {
   '400': 'font-normal',
   '500': 'font-medium',
@@ -73,14 +61,12 @@ const WEIGHT_CLASSES: Record<string, string> = {
   '800': 'font-extrabold',
 };
 
-// --- Align ---
 const ALIGN_CLASSES: Record<string, string> = {
   left: 'text-left',
   center: 'text-center',
   right: 'text-right',
 };
 
-// --- Radius ---
 const RADIUS_CLASSES: Record<string, string> = {
   '4px': 'rounded',
   '6px': 'rounded-md',
@@ -89,7 +75,6 @@ const RADIUS_CLASSES: Record<string, string> = {
   '9999px': 'rounded-full',
 };
 
-// --- Convert Style → class array ---
 export function styleToClasses(style?: Style): string[] {
   if (!style) return [];
   const classes: string[] = [];
@@ -120,7 +105,6 @@ export function styleToClasses(style?: Style): string[] {
   return classes;
 }
 
-// --- Role → semantic element tag ---
 export function roleToTag(role: Role): string {
   switch (role) {
     case Role.RHead:
@@ -144,7 +128,6 @@ export function roleToTag(role: Role): string {
   }
 }
 
-// --- NodeKind → container classes (responsive) ---
 export function nodeKindToClasses(k: NodeKindData): string[] {
   switch (k.kind) {
     case NodeKind.NStack: {
@@ -172,7 +155,6 @@ export function nodeKindToClasses(k: NodeKindData): string[] {
   }
 }
 
-// --- Cols → grid column count ---
 export function colsToClass(c: Cols): string {
   switch (c) {
     case Cols.C2:
@@ -186,7 +168,6 @@ export function colsToClass(c: Cols): string {
   }
 }
 
-// --- Gap from SpaceRank ---
 export function gapToClass(gap?: SpaceRank): string {
   if (gap === undefined) return 'gap-4';
   switch (gap) {

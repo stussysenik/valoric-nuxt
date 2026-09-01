@@ -1,9 +1,3 @@
-// ============================================================
-// VALORIC BUILDER — immutable IR tree mutations
-// The editing substrate. Every transform returns a new App
-// so Vue reactivity fires. find/update/remove/add/reparent.
-// ============================================================
-
 import {
   type App,
   type ChildEntry,
@@ -17,7 +11,6 @@ import {
   type Style,
 } from '@valoric/kernel/ir';
 
-// --- Undo/Redo ---
 export interface HistoryState {
   past: App[];
   present: App;
@@ -64,7 +57,6 @@ export function canRedo(state: HistoryState): boolean {
   return state.future.length > 0;
 }
 
-// --- Reorder: move a child within its parent ---
 export function reorderChild(
   app: App,
   nodeId: string,
@@ -101,7 +93,6 @@ export function reorderChild(
   return { ...app, root: walk(app.root) };
 }
 
-// --- Duplicate a node ---
 export function duplicateNode(app: App, nodeId: string): App {
   let duped: Node | null = null;
   const newId = nextId('d');
@@ -199,21 +190,18 @@ export function duplicateNode(app: App, nodeId: string): App {
   return { ...app, root: walk(app.root) };
 }
 
-// --- Identity ---
 let idCounter = 0;
 export function nextId(prefix = 'n'): string {
   idCounter += 1;
   return `${prefix}${Date.now().toString(36)}${idCounter.toString(36)}`;
 }
 
-// --- A walkable entry: either the root Node or a ChildEntry ---
 export interface WalkEntry {
   node: Node;
   parent: NodeKindData | null; // null for root
   index: number; // index in parent's kids, -1 for root
 }
 
-// --- Find a node by id, returning walk context ---
 export function findNode(app: App, id: string): WalkEntry | null {
   function walk(
     node: Node,
@@ -237,7 +225,6 @@ export function findNode(app: App, id: string): WalkEntry | null {
   return walk(app.root, null, -1);
 }
 
-// --- Get kids array from a node kind ---
 export function kidsOf(k: NodeKindData): ChildEntry[] {
   switch (k.kind) {
     case NodeKind.NStack:
@@ -250,7 +237,6 @@ export function kidsOf(k: NodeKindData): ChildEntry[] {
   }
 }
 
-// --- Immutable update of kids array ---
 function withKids(k: NodeKindData, kids: ChildEntry[]): NodeKindData {
   switch (k.kind) {
     case NodeKind.NStack:
@@ -266,7 +252,6 @@ function withKids(k: NodeKindData, kids: ChildEntry[]): NodeKindData {
   }
 }
 
-// --- Update a node by id (immutable). Updater gets the node, returns patched node. ---
 export function updateNode(
   app: App,
   id: string,
@@ -293,7 +278,6 @@ export function updateNode(
   return { ...app, root: walk(app.root) };
 }
 
-// --- Remove a node by id (immutable) ---
 export function removeNode(app: App, id: string): App {
   function walk(node: Node): Node {
     const kids = kidsOf(node.k);
@@ -322,7 +306,6 @@ export function removeNode(app: App, id: string): App {
   return { ...app, root: newRoot };
 }
 
-// --- Add a child to a container node (immutable) ---
 export function addChild(
   app: App,
   parentId: string,
@@ -346,7 +329,6 @@ export function addChild(
   });
 }
 
-// --- Patch style on a node ---
 export function patchStyle(app: App, id: string, style: Partial<Style>): App {
   return updateNode(app, id, (node) => ({
     ...node,
@@ -354,7 +336,6 @@ export function patchStyle(app: App, id: string, style: Partial<Style>): App {
   }));
 }
 
-// --- Patch content (text/button label/input placeholder) ---
 export function patchContent(
   app: App,
   id: string,
@@ -366,7 +347,6 @@ export function patchContent(
   }));
 }
 
-// --- Count nodes ---
 export function countNodes(app: App): number {
   let count = 0;
   function walk(k: NodeKindData) {
@@ -377,7 +357,6 @@ export function countNodes(app: App): number {
   return count;
 }
 
-// --- Create fresh nodes for the "add" palette ---
 export function makeNode(kind: NodeKind, label?: string): Node {
   switch (kind) {
     case NodeKind.NText:

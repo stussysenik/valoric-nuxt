@@ -20,12 +20,7 @@
           :disabled="!generated && i > 0"
           @click="goStep(i)"
         >
-          <span class="step-icon">{{ step.icon }}</span>
-          <span class="step-info">
-            <span class="step-name">{{ step.label }}</span>
-            <span class="step-desc">{{ step.desc }}</span>
-          </span>
-          <span v-if="i < STEPS.length - 1" class="step-arrow">→</span>
+          <span class="step-name">{{ step.label }}</span>
         </button>
       </div>
 
@@ -767,32 +762,27 @@ watch(() => route.hash, syncFromHash);
 .story-steps {
   display: flex;
   align-items: center;
-  gap: 0;
+  gap: 4px;
   flex: 1;
   overflow-x: auto;
 }
 .story-step-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   background: none;
   border: none;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s;
   white-space: nowrap;
-  opacity: 0.5;
+  opacity: 0.4;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--i100);
 }
-.story-step-btn:disabled { cursor: default; opacity: 0.25; }
+.story-step-btn:disabled { cursor: default; opacity: 0.2; }
 .story-step-btn.step-active { opacity: 1; background: var(--i8); }
-.story-step-btn.step-done { opacity: 0.7; }
+.story-step-btn.step-done { opacity: 0.65; }
 .story-step-btn.step-done:hover { opacity: 1; background: var(--i8); }
-.step-icon { font-size: 14px; }
-.step-info { display: flex; flex-direction: column; align-items: flex-start; }
-.step-name { font-size: 12px; font-weight: 600; color: var(--i100); }
-.step-desc { font-size: 10px; color: var(--i50); }
-.step-arrow { color: var(--i20); margin: 0 4px; font-size: 12px; }
 
 .story-reset {
   background: none;
@@ -1145,10 +1135,8 @@ watch(() => route.hash, syncFromHash);
 
 @media (max-width: 768px) {
   .story-nav { padding: 8px 12px; gap: 10px; }
-  .story-steps { gap: 0; }
-  .story-step-btn .step-desc { display: none; }
-  .story-step-btn { padding: 4px 8px; }
-  .step-arrow { margin: 0 2px; }
+  .story-steps { gap: 2px; }
+  .story-step-btn { padding: 4px 8px; font-size: 11px; }
   .story-main { padding: 24px 12px; }
   .panel-split { grid-template-columns: 1fr; gap: 12px; }
   .ssg-stats { flex-wrap: wrap; }

@@ -1,13 +1,3 @@
-// ============================================================
-// VALORIC SSG — the static site compiler
-// App + Rt → self-contained HTML. No runtime, no JS, no Vue.
-// The IR you see IS the code that ships.
-//
-// Studio Ghibli principle: every pixel earns its place. The IR
-// says *what* + *where*. The solver says *exactly how big*.
-// This compiler is the last mile: IR → bytes that respect every
-// alignment, every spacing role, every intentional choice.
-// ============================================================
 
 import {
   type App,
