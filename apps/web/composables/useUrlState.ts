@@ -65,7 +65,10 @@ export function updateUrlForApp(app: App, intent?: string, replace = false) {
   }
 }
 
-export async function copyShareLink(app: App, intent?: string): Promise<boolean> {
+export async function copyShareLink(
+  app: App,
+  intent?: string,
+): Promise<boolean> {
   const url = buildShareUrl(app, intent);
   try {
     await navigator.clipboard.writeText(url);

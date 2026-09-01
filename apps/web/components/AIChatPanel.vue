@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { App } from '@valoric/kernel/ir';
 import { nextTick, ref, watch } from 'vue';
-import { applyEdit } from '../lib/edit';
 
 const props = defineProps<{
   app: App;
@@ -42,8 +41,6 @@ function scrollToBottom() {
 
 watch(messages, scrollToBottom, { deep: true });
 
-// To swap for real AI: replace the setTimeout body with:
-//   const result = await $fetch<{ app: App; reply: string }>('/api/edit', { ... })
 function send(message?: string) {
   const text = message || input.value.trim();
   if (!text || loading.value) return;
@@ -52,13 +49,28 @@ function send(message?: string) {
   input.value = '';
   loading.value = true;
 
-  // Simulate processing delay for UX feel
-  setTimeout(() => {
-    try {
-      const result = applyEdit(props.app, text, props.selectedId);
-      emit('mutate', result.app);
+  // Stream a "thinking" indicator
+  messages.value.push({
+    role: 'assistant',
+    content: '',
+    streaming: true,
+  });
+
+  // Call the LLM edit endpoint
+  $fetch<{ app: App; reply: string; mode: string }>('/api/edit', {
+    method: 'POST',
+    body: {
+      app: props.app,
+      instruction: text,
+      selectedId: props.selectedId,
+    },
+  })
+    .then((result) => {
+      if (result.app) {
+        emit('mutate', result.app);
+      }
       // Stream the reply word by word
-      const words = result.reply.split(' ');
+      const words = (result.reply || 'Done').split(' ');
       let i = 0;
       const streamInterval = setInterval(() => {
         if (i < words.length) {
@@ -68,12 +80,6 @@ function send(message?: string) {
           );
           if (existing) {
             existing.content = partial;
-          } else {
-            messages.value.push({
-              role: 'assistant',
-              content: partial,
-              streaming: true,
-            });
           }
           i++;
         } else {
@@ -83,14 +89,15 @@ function send(message?: string) {
           loading.value = false;
         }
       }, 40);
-    } catch {
-      messages.value.push({
-        role: 'assistant',
-        content: "Sorry, couldn't apply that edit. Try rephrasing.",
-      });
+    })
+    .catch(() => {
+      const last = messages.value.find((m) => m.streaming);
+      if (last) {
+        last.content = "Sorry, couldn't reach the edit service. Try again.";
+        delete last.streaming;
+      }
       loading.value = false;
-    }
-  }, 400);
+    });
 }
 
 function clearChat() {

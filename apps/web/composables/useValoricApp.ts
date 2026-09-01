@@ -13,12 +13,6 @@ import { fold, type Rt } from '@valoric/kernel/runtime';
 import { compile as compileSSG } from '@valoric/ssg';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import {
-  buildShareUrl,
-  copyShareLink,
-  parseShareFromUrl,
-  updateUrlForApp,
-} from './useUrlState';
-import {
   canRedo as canRedoHistory,
   canUndo as canUndoHistory,
   createHistory,
@@ -29,6 +23,12 @@ import {
   undo as undoHistory,
 } from '../lib/builder';
 import { applyEdit } from '../lib/edit';
+import {
+  buildShareUrl,
+  copyShareLink,
+  parseShareFromUrl,
+  updateUrlForApp,
+} from './useUrlState';
 
 export function useValoricApp() {
   const intent = ref('');
@@ -55,7 +55,7 @@ export function useValoricApp() {
 
   function loadGenerations(): Generation[] {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) as Generation[] : [];
+    return raw ? (JSON.parse(raw) as Generation[]) : [];
   }
   function saveGenerations() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(generations.value));
@@ -224,14 +224,19 @@ export function useValoricApp() {
     }, 200);
   }
 
-  // Compile
+  // Compile — uses LLM-enhanced parsing when available
   async function compileIntent(input: string) {
     if (!input.trim()) return;
     generating.value = true;
     generationError.value = null;
     const startTime = performance.now();
     try {
-      const app = parseIntent(input);
+      // Try LLM-enhanced generation first
+      const result = await $fetch<{ app: App; mode: string }>('/api/generate', {
+        method: 'POST',
+        body: { intent: input },
+      }).catch(() => null);
+      const app = result?.app || parseIntent(input);
       const folded = fold(app);
       const generatedMs = Math.round(performance.now() - startTime);
       currentApp.value = app;
@@ -264,7 +269,8 @@ export function useValoricApp() {
       updateUrlForApp(app, input, true);
       shareUrl.value = buildShareUrl(app, input);
     } catch (e) {
-      generationError.value = e instanceof Error ? e.message : 'Generation failed';
+      generationError.value =
+        e instanceof Error ? e.message : 'Generation failed';
     } finally {
       generating.value = false;
     }
@@ -416,7 +422,9 @@ export function useValoricApp() {
     if (!currentApp.value) return;
     const ok = await copyShareLink(currentApp.value, lastIntentForUrl);
     copiedLink.value = ok;
-    setTimeout(() => { copiedLink.value = false; }, 2000);
+    setTimeout(() => {
+      copiedLink.value = false;
+    }, 2000);
   }
 
   // Status
@@ -493,6 +501,32 @@ export function useValoricApp() {
         loadDemo(demo);
         return;
       }
+    }
+
+    // Load stored app from ?app= query param
+    const appId = urlParams.get('app');
+    if (appId) {
+      $fetch(`/api/apps/${appId}`)
+        .then((stored: any) => {
+          if (stored && stored.ir_json) {
+            const ir = JSON.parse(stored.ir_json) as App;
+            transitioning.value = true;
+            activeDemo.value = null;
+            currentApp.value = ir;
+            rt.value = fold(ir);
+            lastIntentForUrl = stored.intent || '';
+            initHistory(ir);
+            shareUrl.value = buildShareUrl(ir, stored.intent || '');
+            setTimeout(() => {
+              showDemo.value = true;
+              viewMode.value = 'edit';
+              selectedId.value = null;
+              transitioning.value = false;
+            }, 150);
+          }
+        })
+        .catch(() => {});
+      return;
     }
 
     // Load from shared URL on mount

@@ -62,6 +62,10 @@ export default defineNuxtConfig({
       },
     ],
   },
+  runtimeConfig: {
+    longcatApiKey: process.env.LONGCAT_API_KEY || '',
+    tavilyApiKey: process.env.TAVILY_API_KEY || '',
+  },
   app: {
     head: {
       title: 'Valoric — type a sentence, get a page',

@@ -77,7 +77,9 @@ onMounted(() => {
   });
 
   // Sync scroll
-  const canvasEl = containerRef.value.querySelector('.ruler-canvas-area') as HTMLElement;
+  const canvasEl = containerRef.value.querySelector(
+    '.ruler-canvas-area',
+  ) as HTMLElement;
   if (canvasEl) {
     canvasEl.addEventListener('scroll', () => {
       const scrollLeft = canvasEl.scrollLeft;
@@ -89,15 +91,21 @@ onMounted(() => {
   }
 });
 
-watch(() => props.zoom, (newZoom) => {
-  if (horizontalRuler) horizontalRuler.setZoom(newZoom || 1);
-  if (verticalRuler) verticalRuler.setZoom(newZoom || 1);
-});
+watch(
+  () => props.zoom,
+  (newZoom) => {
+    if (horizontalRuler) horizontalRuler.setZoom(newZoom || 1);
+    if (verticalRuler) verticalRuler.setZoom(newZoom || 1);
+  },
+);
 
-watch(() => props.unit, (newUnit) => {
-  if (horizontalRuler) horizontalRuler.setUnit(newUnit || 50);
-  if (verticalRuler) verticalRuler.setUnit(newUnit || 50);
-});
+watch(
+  () => props.unit,
+  (newUnit) => {
+    if (horizontalRuler) horizontalRuler.setUnit(newUnit || 50);
+    if (verticalRuler) verticalRuler.setUnit(newUnit || 50);
+  },
+);
 
 onUnmounted(() => {
   if (horizontalRuler) horizontalRuler.destroy?.();

@@ -137,7 +137,11 @@ export class ValoricStorage {
       dst: string;
       slot: number;
     }
-    const ir = app.ir as { root: { k: unknown }; cells: IrCell[]; edges: IrEdge[] };
+    const ir = app.ir as {
+      root: { k: unknown };
+      cells: IrCell[];
+      edges: IrEdge[];
+    };
 
     const nodeCount = countNodes(ir.root?.k ?? ir.root);
     const cellCount = ir.cells?.length ?? 0;
@@ -206,7 +210,8 @@ export class ValoricStorage {
       `);
       for (const edge of ir.edges) {
         const srcKind = edge.src.kind === 0 ? 'SCell' : 'SField';
-        const srcVal = edge.src.kind === 0 ? edge.src.id ?? '' : edge.src.name ?? '';
+        const srcVal =
+          edge.src.kind === 0 ? (edge.src.id ?? '') : (edge.src.name ?? '');
         stmt.run(
           app.id,
           srcKind,
@@ -256,17 +261,25 @@ export class ValoricStorage {
 
   getStats(): GenerationStats {
     const total = (
-      this.db.prepare('SELECT COUNT(*) as c FROM apps').get() as unknown as { c: number }
+      this.db.prepare('SELECT COUNT(*) as c FROM apps').get() as unknown as {
+        c: number;
+      }
     ).c;
     const byArchetype = this.db
       .prepare('SELECT archetype, COUNT(*) as c FROM apps GROUP BY archetype')
       .all() as unknown as Array<{ archetype: string; c: number }>;
     const avgNodes =
-      (this.db.prepare('SELECT AVG(node_count) as avg FROM apps').get() as unknown as { avg: number })
-        .avg || 0;
+      (
+        this.db
+          .prepare('SELECT AVG(node_count) as avg FROM apps')
+          .get() as unknown as { avg: number }
+      ).avg || 0;
     const avgBytes =
-      (this.db.prepare('SELECT AVG(byte_size) as avg FROM apps').get() as unknown as { avg: number })
-        .avg || 0;
+      (
+        this.db
+          .prepare('SELECT AVG(byte_size) as avg FROM apps')
+          .get() as unknown as { avg: number }
+      ).avg || 0;
     const recent = this.db
       .prepare(
         'SELECT id, name, archetype, created_at, node_count FROM apps ORDER BY created_at DESC LIMIT 10',

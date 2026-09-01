@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import type { DemoConfig } from '@valoric/kernel/demos';
 import type { App } from '@valoric/kernel/ir';
 import type { Rt } from '@valoric/kernel/runtime';
-import type { DemoConfig } from '@valoric/kernel/demos';
-import { ref, defineExpose } from 'vue';
+import { defineExpose, ref } from 'vue';
 
 const props = defineProps<{
   currentApp: App | null;
@@ -39,22 +39,22 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'back-to-land': [];
-  'undo': [];
-  'redo': [];
+  undo: [];
+  redo: [];
   'set-device': [width: number | null];
   'export-html': [];
   'close-export': [];
   'download-html': [];
   'copy-export': [];
   'copy-link': [];
-  'mutate': [app: App];
-  'select': [nodeId: string | null];
+  mutate: [app: App];
+  select: [nodeId: string | null];
   'text-edit': [nodeId: string, text: string];
   'load-generation': [gen: any];
   'remove-generation': [id: string];
   'set-view-mode': [mode: 'edit' | 'preview'];
   'update:intent': [value: string];
-  'submit': [];
+  submit: [];
   'select-demo': [demoId: string];
 }>();
 

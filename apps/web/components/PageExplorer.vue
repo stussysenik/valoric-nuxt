@@ -15,7 +15,15 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  load: [generation: { id: string; intent: string; app: App; rt: Rt; createdAt: number }];
+  load: [
+    generation: {
+      id: string;
+      intent: string;
+      app: App;
+      rt: Rt;
+      createdAt: number;
+    },
+  ];
   remove: [id: string];
 }>();
 
@@ -24,7 +32,10 @@ const scrollContainer = ref<HTMLElement | null>(null);
 function scrollBy(direction: 1 | -1) {
   if (!scrollContainer.value) return;
   const amount = 280;
-  scrollContainer.value.scrollBy({ left: direction * amount, behavior: 'smooth' });
+  scrollContainer.value.scrollBy({
+    left: direction * amount,
+    behavior: 'smooth',
+  });
 }
 
 function nodeCount(app: App): number {
@@ -63,14 +74,14 @@ function formatTime(ts: number): string {
 function pageColor(app: App): string {
   const cells = app.cells.length;
   const edges = app.edges.length;
-  const hue = ((cells * 37 + edges * 73) % 360);
+  const hue = (cells * 37 + edges * 73) % 360;
   return `hsl(${hue}, 12%, 94%)`;
 }
 
 function pageAccent(app: App): string {
   const cells = app.cells.length;
   const edges = app.edges.length;
-  const hue = ((cells * 37 + edges * 73 + 30) % 360);
+  const hue = (cells * 37 + edges * 73 + 30) % 360;
   return `hsl(${hue}, 25%, 75%)`;
 }
 

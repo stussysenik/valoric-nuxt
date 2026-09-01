@@ -22,8 +22,8 @@
           <span class="cta-label">Enter the CMS</span>
           <span class="cta-arrow">→</span>
         </NuxtLink>
-        <NuxtLink to="/story" class="hero-cta hero-cta-secondary">
-          <span class="cta-label">See how it works</span>
+        <NuxtLink to="/apps" class="hero-cta hero-cta-secondary">
+          <span class="cta-label">View Generated Apps</span>
           <span class="cta-arrow">→</span>
         </NuxtLink>
       </div>
