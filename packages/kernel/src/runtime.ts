@@ -17,6 +17,7 @@ import {
   VStr,
 } from './ir';
 
+/** Folded runtime state. What the renderer reads. `slots` holds resolved text per node. */
 export interface Rt {
   cells: Record<CellId, Val>;
   slots: Record<string, Record<string, string>>; // nodeId -> {slot -> value}

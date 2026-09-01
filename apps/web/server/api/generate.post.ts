@@ -2,7 +2,6 @@
 // Uses the LLM to extract structured intent from natural language,
 // then enriches with real-world data from Tavily search.
 
-import { parseIntent } from '@valoric/kernel/parser';
 import {
   type App,
   button,
@@ -14,6 +13,7 @@ import {
   type EdgeData,
   each,
   edge,
+  input,
   list,
   Role,
   rec,
@@ -25,12 +25,23 @@ import {
   tyList,
   tyRec,
   tyStr,
-  input,
 } from '@valoric/kernel/ir';
+import { parseIntent } from '@valoric/kernel/parser';
 
 const TAVILY_BASE = 'https://api.tavily.com';
 const LONGCAT_BASE = 'https://api.longcat.ai/openai/v1';
 const LONGCAT_MODEL = 'LongCat-2.0';
+
+/** Request: natural language intent. */
+interface GenerateRequest {
+  intent: string;
+}
+
+/** Response: parsed IR + which engine handled it. */
+interface GenerateResponse {
+  app: import('@valoric/kernel/ir').App;
+  mode: 'llm' | 'rule-based' | 'rule-based-fallback';
+}
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -51,7 +62,11 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    const enhanced = await enhanceWithLlm(intent, apiKey, tavilyKey || undefined);
+    const enhanced = await enhanceWithLlm(
+      intent,
+      apiKey,
+      tavilyKey || undefined,
+    );
     return { app: enhanced, mode: 'llm' };
   } catch {
     const app = parseIntent(intent);
@@ -155,14 +170,21 @@ async function enrichItemsWithTavily(
       }),
     });
     if (!res.ok) return items;
-    const data = (await res.json()) as { answer: string; results: Array<{ title: string; content: string }> };
+    const data = (await res.json()) as {
+      answer: string;
+      results: Array<{ title: string; content: string }>;
+    };
     if (!data.answer) return items;
     // Extract additional real-world items from the answer
     const extracted = extractItemsFromText(data.answer, 6);
     // Merge: keep original items, add extracted ones that aren't duplicates
     const merged = [...items];
     for (const item of extracted) {
-      if (!merged.some((existing) => existing.toLowerCase() === item.toLowerCase())) {
+      if (
+        !merged.some(
+          (existing) => existing.toLowerCase() === item.toLowerCase(),
+        )
+      ) {
         merged.push(item);
       }
     }
@@ -172,7 +194,11 @@ async function enrichItemsWithTavily(
   }
 }
 
-function buildTavilyQuery(archetype: string, name: string, items: string[]): string {
+function buildTavilyQuery(
+  archetype: string,
+  name: string,
+  items: string[],
+): string {
   const itemStr = items.length > 0 ? items.join(', ') : '';
   switch (archetype) {
     case 'restaurant':

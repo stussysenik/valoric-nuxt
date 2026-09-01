@@ -1,3 +1,12 @@
+/**
+ * Valoric IR — the interlingua.
+ *
+ * An app is a typed document: `cells` (data) + `edges` (wiring) + `root` (tree).
+ * The renderer walks the closed NodeKind set. The runtime folds cells into slots.
+ * Nothing else reaches into app structure — this is the one contract.
+ *
+ * Reading order: App → Node → NodeKindData → Cell → EdgeData → Style → Role.
+ */
 export type NodeId = string;
 export type CellId = string;
 
@@ -285,6 +294,7 @@ export interface PRow {
 }
 export type Step = PKey | PField | PRow;
 
+/** Visual styling resolved from design tokens. No hex/px literals. */
 export interface Style {
   align?: 'left' | 'center' | 'right';
   bg?: string;
@@ -303,6 +313,7 @@ export interface Style {
   weight?: string;
 }
 
+/** Semantic role drives typography + spacing. Closed set. */
 export enum Role {
   RHead,
   RSub,
@@ -315,6 +326,7 @@ export enum Role {
   RNone,
 }
 
+/** The 7 node constructors. A new kind is the only extension point. */
 export enum NodeKind {
   NStack,
   NText,
@@ -384,6 +396,7 @@ export type NodeKindData =
   | NScreen
   | NCheckout;
 
+/** A child node in a container. Layout coords (x/y/w/h) are optional. */
 export interface ChildEntry {
   id: NodeId;
   pos: string;
@@ -396,6 +409,7 @@ export interface ChildEntry {
   h?: number | null;
 }
 
+/** A single node in the document tree. */
 export interface Node {
   id: NodeId;
   k: NodeKindData;
@@ -403,12 +417,14 @@ export interface Node {
   role?: Role;
 }
 
+/** A typed data cell — the source for `each` repetition. */
 export interface Cell {
   id: CellId;
   ty: Ty;
   init?: Val;
 }
 
+/** The complete app document: data + wiring + tree. This is the interlingua. */
 export interface App {
   v: 0;
   cells: Cell[];
