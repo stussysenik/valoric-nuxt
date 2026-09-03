@@ -2,7 +2,7 @@
 import type { DemoConfig } from '@valoric/kernel/demos';
 import type { App } from '@valoric/kernel/ir';
 import type { Rt } from '@valoric/kernel/runtime';
-import { defineExpose, ref } from 'vue';
+import { defineExpose, onMounted, ref } from 'vue';
 
 const props = defineProps<{
   currentApp: App | null;
@@ -67,6 +67,11 @@ function resetEmptyState() {
 
 defineExpose({ resetEmptyState });
 
+const hydrated = ref(false);
+onMounted(() => {
+  hydrated.value = true;
+});
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   return `${(bytes / 1024).toFixed(1)} KB`;
@@ -74,7 +79,7 @@ function formatBytes(bytes: number): string {
 </script>
 
 <template>
-  <div class="builder-view" :class="{ 'transitioning': transitioning }">
+  <div class="builder-view" :class="{ 'transitioning': transitioning }" :data-hydrated="hydrated">
     <!-- Top bar -->
     <header class="builder-topbar">
       <button class="back-btn" @click="emit('back-to-land')">← Home</button>
@@ -264,8 +269,8 @@ function formatBytes(bytes: number): string {
 .device-btn:hover { color: var(--ink-70); }
 .device-active { background: var(--paper-10); color: var(--ink-100); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 .status-pill { font-size: 10px; font-family: monospace; color: var(--ink-40); padding: 4px 8px; background: var(--ink-8); border-radius: 4px; }
-.builder-body { flex: 1; display: flex; min-height: 0; }
-.builder-canvas-wrap { flex: 1; overflow: auto; background: radial-gradient(var(--ink-8) 1px, transparent 1px); background-size: 20px 20px; padding: 40px; display: flex; justify-content: center; align-items: flex-start; }
+.builder-body { flex: 1; display: flex; min-height: 0; position: relative; height: calc(100vh - 60px); }
+.builder-canvas-wrap { flex: 1; overflow: auto; background: radial-gradient(var(--ink-8) 1px, transparent 1px); background-size: 20px 20px; padding: 40px; display: flex; justify-content: center; align-items: flex-start; min-height: 500px; }
 .builder-canvas-wrap.preview-full { padding: 0; background: var(--paper-10); }
 .device-frame { width: 100%; max-width: 100%; background: var(--paper-10); border: 1px solid var(--ink-12); border-radius: 12px; box-shadow: 0 4px 40px rgba(0,0,0,0.08); overflow: hidden; }
 .preview-full .device-frame { border: none; border-radius: 0; box-shadow: none; }

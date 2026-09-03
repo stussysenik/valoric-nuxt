@@ -42,10 +42,8 @@ function extractIntent(input: string): Intent {
   let archetype = 'landing';
   if (/(restaurant|cafe|pizza|burger|food|menu|dining)/.test(lower))
     archetype = 'restaurant';
-  else if (
-    /(portfolio|artist|designer|photographer|creative|studio)/.test(lower)
-  )
-    archetype = 'portfolio';
+  else if (/(fitness|gym|health|workout|yoga)/.test(lower))
+    archetype = 'fitness';
   else if (/(shop|store|sell|product|commerce|buy|cart)/.test(lower))
     archetype = 'shop';
   else if (/(blog|article|write|journal|post|news)/.test(lower))
@@ -55,16 +53,20 @@ function extractIntent(input: string): Intent {
   else if (/(event|wedding|conference|meetup|festival|party)/.test(lower))
     archetype = 'event';
   else if (/(comic|book|library|read|story)/.test(lower)) archetype = 'comic';
-  else if (/(fitness|gym|health|workout|yoga)/.test(lower))
-    archetype = 'fitness';
+  else if (
+    /(portfolio|artist|designer|photographer|creative|studio)/.test(lower)
+  )
+    archetype = 'portfolio';
 
   let name = 'Untitled';
   const nameMatch = raw.match(
-    /(?:called|named|for)\s+["']?([A-Z][A-Za-z0-9' ]{1,40})["']?/,
+    /(?:called|named|for)\s+["']?([A-Z][A-Za-z0-9']+(?:\s+[A-Z0-9][A-Za-z0-9']*){0,2})(?:\s*[,.—]|\s+with\s|$)/,
   );
   if (nameMatch) name = nameMatch[1].trim();
   else {
-    const forMatch = raw.match(/^([A-Z][A-Za-z0-9' ]{1,30})\s+(is|has|with|—)/);
+    const forMatch = raw.match(
+      /^([A-Z][A-Za-z0-9']+(?:\s+[A-Z0-9][A-Za-z0-9']*){0,2})\s+(is|has|with|—)/,
+    );
     if (forMatch) name = forMatch[1].trim();
   }
 
@@ -181,12 +183,14 @@ function buildLanding(intent: Intent): App {
   }
 
   if (intent.params.email) {
-    child(
-      'contact',
-      text('contact', intent.params.email, { step: 'mono0', fg: 'ink-50' }),
-      'nb',
-      { step: 'mono0', fg: 'ink-50' },
-      Role.RNote,
+    kids.push(
+      child(
+        'contact',
+        text('contact', intent.params.email, { step: 'mono0', fg: 'ink-50' }),
+        'nb',
+        { step: 'mono0', fg: 'ink-50' },
+        Role.RNote,
+      ),
     );
   }
 

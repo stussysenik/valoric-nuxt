@@ -30,7 +30,6 @@ onMounted(() => {
   rulerContainer.style.width = '100%';
   rulerContainer.style.height = '100%';
   rulerContainer.style.pointerEvents = 'none';
-  containerRef.value.style.position = 'relative';
   containerRef.value.appendChild(rulerContainer);
 
   const unit = props.unit || 50;
@@ -108,8 +107,16 @@ watch(
 );
 
 onUnmounted(() => {
-  if (horizontalRuler) horizontalRuler.destroy?.();
-  if (verticalRuler) verticalRuler.destroy?.();
+  try {
+    if (horizontalRuler) horizontalRuler.destroy?.();
+  } catch {
+    /* ruler lib bug: sets null.__CROACT__ */
+  }
+  try {
+    if (verticalRuler) verticalRuler.destroy?.();
+  } catch {
+    /* ruler lib bug: sets null.__CROACT__ */
+  }
 });
 </script>
 
@@ -127,8 +134,8 @@ onUnmounted(() => {
 <style scoped>
 .ruler-canvas-wrapper {
   position: relative;
-  width: 100%;
-  height: 100%;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
 }
 .ruler-corner {
@@ -149,5 +156,6 @@ onUnmounted(() => {
   right: 0;
   bottom: 0;
   overflow: auto;
+  z-index: 1;
 }
 </style>

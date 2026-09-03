@@ -80,10 +80,7 @@ export function buildEnrichmentQuery(
  * Extract structured items from Tavily answer text.
  * Parses numbered lists, comma-separated items, etc.
  */
-export function extractItemsFromAnswer(
-  answer: string,
-  maxItems = 8,
-): string[] {
+export function extractItemsFromAnswer(answer: string, maxItems = 8): string[] {
   if (!answer) return [];
 
   // Try numbered list: "1. Item" or "1) Item"

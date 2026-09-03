@@ -24,7 +24,7 @@
     :intent="intent"
     :generating="generating"
     :placeholder="activePlaceholder"
-    @update:intent="intent = $event"
+    @update:intent="(v) => { intent = v; }"
     @submit="onSubmit"
     @back-to-land="goHome"
     @undo="undo"
@@ -40,7 +40,7 @@
     @text-edit="onTextEdit"
     @load-generation="loadGeneration"
     @remove-generation="removeGeneration"
-    @set-view-mode="(mode) => viewMode = mode"
+    @set-view-mode="setViewMode"
     @select-demo="selectDemo"
   />
 </template>
@@ -94,6 +94,10 @@ const {
 
 function goHome() {
   router.push('/');
+}
+
+function setViewMode(mode: 'edit' | 'preview') {
+  viewMode.value = mode;
 }
 
 function selectDemo(demoId: string) {
